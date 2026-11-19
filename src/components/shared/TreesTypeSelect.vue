@@ -90,6 +90,8 @@ import { useProjectStore } from 'src/pinia/modules/project';
 import { useUserStore } from 'src/pinia/modules/user';
 import { PropType, defineComponent } from 'vue';
 
+const DRAFT_USER_PATTERN = /_draft\d+$/;
+
 export default defineComponent({
   name: 'TreesTypeSelect',
   props: {
@@ -132,7 +134,8 @@ export default defineComponent({
     },
     treesFrom() {
       const samples = this.selectedSamples.length ? this.selectedSamples : this.samples;
-      return [...new Set(samples.map((sample) => sample.treesFrom).reduce((a: string[], b: string[]) => [...a, ...b], []))];
+      const treesFrom: string[] = [...new Set(samples.map((sample) => sample.treesFrom).reduce((a: string[], b: string[]) => [...a, ...b], []))];
+      return treesFrom.filter((user) => user !== 'github' && !DRAFT_USER_PATTERN.test(user));
     },
   },
   watch: {

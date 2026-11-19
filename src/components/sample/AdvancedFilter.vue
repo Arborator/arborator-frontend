@@ -50,6 +50,9 @@
         {{ $t('advancedFilter.filter') }}
       </q-btn>
     </div>
+    <div class="col-auto" v-if="hasActiveFilters">
+      <q-btn flat color="primary" icon="filter_alt_off" :label="$t('advancedFilter.clearAll')" @click="clearAll()" />
+    </div>
   </div>
   <div class="q-pa-md" v-show="showAdvancedFilters">
     <div class="row q-gutter-sm items-center q-pb-md" style="flex-wrap: wrap;">
@@ -75,6 +78,7 @@
           </template>
         </q-input>
       </div>
+      <!-- Tags filter temporarily disabled (not reactive yet)
       <div class="col-12 col-sm-1">
         <q-select
           outlined
@@ -96,6 +100,7 @@
           </template>
         </q-select>
       </div>
+      -->
       <div class="col-12 col-sm-1">
         <q-select
           outlined
@@ -105,6 +110,12 @@
           :label="$t('advancedFilter.orderLength')"
           @update:model-value="orderFilteredTrees(order)"
          />
+      </div>
+      <div class="col-12 col-sm-auto" v-if="isSynchronized">
+        <q-checkbox v-model="filterNotStaged" label="Not staged" color="primary" />
+      </div>
+      <div class="col-12 col-sm-auto" v-if="isSynchronized">
+        <q-checkbox v-model="filterNotPushed" label="Not pushed" color="primary" />
       </div>
     </div>
       <div v-show="showAdvancedFilters" v-for="(filter, index) in listFilters" :key="index" class="advanced-filter-row q-pt-md">
@@ -151,23 +162,6 @@
         </q-select>
         <q-btn v-if="index != 0" outline size="md" color="primary" icon="delete" @click="removeRow(index)" />
         <q-btn v-if="index == listFilters.length - 1 && index < 3" outline size="md" color="primary" icon="add" @click="addRow()" />
-        <div class="col-12 col-sm-auto">
-          <q-btn flat color="primary" @click="clearAll()">{{ $t('advancedFilter.clearAll') }}</q-btn>
-      </div>
-      <div class="col-12 col-sm-auto">
-      <q-checkbox
-      v-model="filterNotStaged"
-      label="Not staged"
-      color="primary"
-      />
-      </div>
-      <div class="col-12 col-sm-auto">
-      <q-checkbox
-      v-model="filterNotPushed"
-      label="Not pushed"
-      color="primary"
-      />
-      </div>
       </div>
     </div>
   </div>
@@ -276,6 +270,16 @@ export default defineComponent({
     },
     isNonCollaborativeMode() {
       return !this.collaborativeMode;
+    },
+    hasActiveFilters(): boolean {
+      return (
+        !!this.textFilter ||
+        !!this.sentIdFilter ||
+        this.order !== 'initial' ||
+        this.filterNotStaged ||
+        this.filterNotPushed ||
+        this.listFilters.some((filter) => filter.setUsers.length > 0 || filter.diffSetFeatures.length > 0)
+      );
     },
     SaveAs(): { [key: string]: boolean } {
       const btn: { [key: string]: boolean } = {};

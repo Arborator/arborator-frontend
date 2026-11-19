@@ -253,7 +253,7 @@ export default defineComponent({
       api
         .getSynchronizedGithubRepository(this.projectname)
         .then((response) => {
-          if (response.data) {
+          if (response.data?.repositoryName) {
             this.isSynchronized = true;
             this.hasGithubAccess = response.data.hasGithubAccess ?? false;
           } else {

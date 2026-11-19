@@ -488,7 +488,7 @@ export default {
     sentIdFilter: 'Sent_id filter',
     filter: 'Filters',
     advancedFilter: 'Advanced Filter',
-    clearAll: 'Clear All',
+    clearAll: 'Clear all filters',
     usersSelect: 'Select set of users',
     users: 'Users',
     filterOperators: ['Have', 'Not Have'],

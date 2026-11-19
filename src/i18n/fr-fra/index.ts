@@ -489,7 +489,7 @@ export default {
     sentIdFilter: 'Filtre du sent_id',
     filter: 'Filtres',
     advancedFilter: 'Filtres avancés',
-    clearAll: 'Effacer tout',
+    clearAll: 'Effacer tous les filtres',
     usersSelect: 'Sélectionner la liste des utilisateurs',
     users: 'Utilisateurs',
     filterOperators: ['ont', "n'ont pas"],

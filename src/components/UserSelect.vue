@@ -241,8 +241,10 @@ export default defineComponent({
           notifyMessage({ message: 'New members saved on the server', icon: 'save' });
           this.admins = response.data.admins;
           this.annotators = response.data.annotators;
-          for (const user of data.selectedUsers) {
-            this.sendEmail(user, data.targetRole);
+          if (this.sendNotif) {
+            for (const user of data.selectedUsers) {
+              this.sendEmail(user, data.targetRole);
+            }
           }
           this.selectedUsers = [];
         })
@@ -271,8 +273,10 @@ export default defineComponent({
       }
       api
         .sendEmail(data)
-        .then(() => {
-          notifyMessage({ message: 'Email sent to users' });
+        .then((response) => {
+          if (response.data?.sent) {
+            notifyMessage({ message: 'Email sent to users' });
+          }
         })
         .catch((error) => {
           notifyError({ error, caller: 'sendEmail' });

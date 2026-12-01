@@ -238,7 +238,7 @@ export default defineComponent({
         },
         {
           name: 'owner',
-          label: 'owner',
+          label: 'admin',
           sortable: true,
           field: 'owner',
         },

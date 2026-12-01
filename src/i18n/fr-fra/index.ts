@@ -277,7 +277,7 @@ export default {
     resetUD: 'Réinitialiser à UD',
     resetSUD: 'Réinitialiser à SUD',
     freezeProject: 'Désactiver le projet',
-    freezeProjectCaption: 'Seul le propriétaire peut désactiver ce projet',
+    freezeProjectCaption: 'Seul un admin peut désactiver ce projet',
   },
   settingsPage: {
     title: 'Information personelle',
@@ -424,7 +424,7 @@ export default {
     noResult: 'Aucun résultat',
     copyLink: 'Copier le lien',
     role: 'Rôle',
-    owner: 'propriétaire',
+    owner: 'admin',
     userAccess: 'Utilisateurs ayant accès',
     sendNotfi: 'Envoyer une notification',
   },

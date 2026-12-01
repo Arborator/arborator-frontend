@@ -280,7 +280,7 @@ export default {
     resetUD: 'reset to UD',
     resetSUD: 'reset to SUD',
     freezeProject: 'Freeze project',
-    freezeProjectCaption: 'Only the owner can freeze this project',
+    freezeProjectCaption: 'Only an admin can freeze this project',
   },
   settingsPage: {
     title: 'Personal information',
@@ -423,7 +423,7 @@ export default {
     noResult: 'No result',
     copyLink: 'Copy Link',
     role: 'Role',
-    owner: 'Owner',
+    owner: 'Admin',
     userAccess: 'Users with access',
     sendNotfi: 'Send notification',
   },

@@ -39,7 +39,7 @@
           no-caps
           :ripple="false"
           @contextmenu="rightClickHandler($event, user as string)"
-          @click="leftClickHandler(user as string)"
+          @click="onTabClick($event, user as string)"
         >
           <q-tooltip v-if="hasPendingChanges[user]">{{ $t('sentenceCard.saveModif') }}</q-tooltip>
           <q-tooltip v-else-if="user !== 'validated' && stagedTrees[user]?.status === 'pushed'">
@@ -135,6 +135,7 @@
             {{ $t('sentenceCard.outgithub') }}
           </div>
           <div v-else-if="githubComparison.status === 'same'" class="github-status-info github-status-info--same">
+            <q-icon name="cloud_done" color="positive" size="14px" class="q-mr-xs" />
             {{ $t('sentenceCard.ingithub') }}
           </div>
           <q-banner
@@ -1102,6 +1103,14 @@ export default defineComponent({
         orderedConlls[userAndTimestamp.user] = filteredConlls[userAndTimestamp.user];
       }
       return orderedConlls;
+    },
+    onTabClick(event: MouseEvent, user: string) {
+      const clickedPendingIcon = (event.target as HTMLElement).closest('.q-tab__alert-icon');
+      if (clickedPendingIcon && this.hasPendingChanges[user] && this.openTabUser === user) {
+        this.save(user);
+        return;
+      }
+      this.leftClickHandler(user);
     },
     leftClickHandler(user: string) {
       if (this.openTabUser === user) {

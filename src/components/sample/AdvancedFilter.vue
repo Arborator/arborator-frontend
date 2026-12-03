@@ -22,7 +22,7 @@
           @click="saveAllTreesAs(username)"
         >
           <div class="row items-center no-wrap">
-            <div class="text-center">{{ $t('advancedFilter.savePendingTrees') }} as {{ username }}</div>
+            <div class="text-center">{{ $t('advancedFilter.savePendingTrees') }}</div>
             <q-badge v-if="pendingModifications.size > 0" color="red" class="q-ml-sm" floating>
               {{ pendingModifications.size }}
             </q-badge>
@@ -35,7 +35,7 @@
           color="primary"
           @click="stageAllTreesForUser(username)"
         >
-          Save & Stage all as {{ username }} 
+          Save & Stage all
           <q-tooltip>Stage all {{ username }} trees in this sample for next GitHub push</q-tooltip>
         </q-btn>
       </div>
@@ -402,7 +402,7 @@ export default defineComponent({
         .then(() => {
           notifyMessage({ 
             position: 'top', 
-            message: `Saved on the server as "${saveAs}"`, 
+            message: 'Saved on the server', 
             icon: 'save' 
           });
           this.emptyPendingModification();

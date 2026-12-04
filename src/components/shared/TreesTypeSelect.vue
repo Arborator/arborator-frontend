@@ -90,6 +90,8 @@ import { useProjectStore } from 'src/pinia/modules/project';
 import { useUserStore } from 'src/pinia/modules/user';
 import { PropType, defineComponent } from 'vue';
 
+const DRAFT_USER_PATTERN = /_draft\d+$/;
+
 export default defineComponent({
   name: 'TreesTypeSelect',
   props: {
@@ -106,7 +108,6 @@ export default defineComponent({
     const treeTypes = [
       { value: 'recent', label: this.$t('grewSearch.recentTree'), icon: 'schedule' },
       { value: 'user', label: this.$t('grewSearch.userTree') },
-      { value: 'validated', label: this.$t('grewSearch.validatedTree'), icon: 'verified' },
       { value: 'all', label: this.$t('grewSearch.allTree'), icon: 'groups' },
       { value: 'base_tree', label: this.$t('grewSearch.baseTree'), icon: 'linear_scale' },
       { value: 'others', label: this.$t('grewSearch.otherTree'), icon: 'person' },
@@ -133,7 +134,8 @@ export default defineComponent({
     },
     treesFrom() {
       const samples = this.selectedSamples.length ? this.selectedSamples : this.samples;
-      return [...new Set(samples.map((sample) => sample.treesFrom).reduce((a: string[], b: string[]) => [...a, ...b], []))];
+      const treesFrom: string[] = [...new Set(samples.map((sample) => sample.treesFrom).reduce((a: string[], b: string[]) => [...a, ...b], []))];
+      return treesFrom.filter((user) => user !== 'github' && !DRAFT_USER_PATTERN.test(user));
     },
   },
   watch: {

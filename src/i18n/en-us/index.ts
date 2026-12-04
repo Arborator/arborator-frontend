@@ -166,6 +166,7 @@ export default {
     tooltipExportSample: 'Export selected samples',
     tooltipExportEvaluation: 'Export evaluations from selected samples',
     removeUserTrees: 'Remove user trees',
+    deleteUserTreesWarning: 'Attention: you are about to delete {count} tree{plural} {user} in this sample',
   },
 
   // dialog window which displays create project card

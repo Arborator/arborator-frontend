@@ -30,16 +30,16 @@
         {{ $t('projectOptions.tooltipExportEvaluation') }}
       </q-tooltip>
     </q-btn>
-    <q-btn v-if="isAdmin" flat icon="more_vert">
-      <q-menu>
-        <q-list>
-          <q-item clickable v-close-popup @click="isShowDeleteUserTreesDial = true">
-            <q-item-section label>
-              {{ $t('projectOptions.removeUserTrees') }}
-            </q-item-section>
-          </q-item>
-        </q-list>
-      </q-menu>
+    <q-btn
+      v-if="isAdmin"
+      flat
+      icon="person_remove"
+      :disable="selectedSamples.length === 0"
+      @click="isShowDeleteUserTreesDial = true"
+    >
+      <q-tooltip>
+        {{ $t('projectOptions.removeUserTrees') }}
+      </q-tooltip>
     </q-btn>
   </div>
   <q-dialog v-model="isShowExportDial">
@@ -47,7 +47,8 @@
   </q-dialog>
   <q-dialog v-model="isShowDeleteUserTreesDial">
      <DeleteUserTreesDial :selected-samples="selectedSamples"
-    @userTreeDeleted="isShowDeleteUserTreesDial = false"/>
+    @userTreeDeleted="isShowDeleteUserTreesDial = false"
+    @close="isShowDeleteUserTreesDial = false"/>
   </q-dialog>
   <q-dialog v-model="confirmActionDial">
     <ConfirmAction :parent-action="confirmActionCallback" :target-name="name" :warning-message="warningMessage" />

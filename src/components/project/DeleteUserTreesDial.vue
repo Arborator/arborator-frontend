@@ -1,10 +1,15 @@
 <template>
   <q-card style="width: 300vh">
-    <q-card-section>
+    <q-card-section class="row items-center justify-between">
       <div class="text-h6">Remove user trees from the selected samples</div>
+      <q-btn icon="close" flat round dense @click="$emit('close')" />
     </q-card-section>
     <q-card-section class="q-gutter-md">
       <q-select outlined v-model="user" label="Select user" :options="getTreesFrom" />
+      <div v-if="user && userTreeCount > 0" class="bg-warning text-dark q-pa-md rounded-borders">
+        <q-icon name="warning" color="negative" />
+        {{ warningMessage }}
+      </div>
       <div class="row justify-center">
         <q-btn :disable="user === ''" color="primary" @click="triggerConfirm(removeUserTrees)" label="Remove Trees" />
       </div>
@@ -47,6 +52,24 @@ export default defineComponent({
     getTreesFrom() {
       const treesFrom = this.selectedSamples.map((sample) => sample.treesFrom).reduce((a: string[], b: string[]) => [...a, ...b], []);
       return [...new Set(treesFrom)];
+    },
+    userTreeCount() {
+      if (!this.user) return 0;
+      let count = 0;
+      for (const sample of this.selectedSamples) {
+        if (sample.treeByUser && sample.treeByUser[this.user]) {
+          count += sample.treeByUser[this.user];
+        }
+      }
+      return count;
+    },
+    warningMessage() {
+      const plural = this.userTreeCount > 1 ? 's' : '';
+      return this.$t('projectOptions.deleteUserTreesWarning', {
+        count: this.userTreeCount,
+        plural,
+        user: this.user,
+      });
     },
   },
   methods: {

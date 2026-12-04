@@ -164,6 +164,7 @@ export default {
     tooltipExportSample: 'Exporter les échantillons sélectionnés',
     tooltipExportEvaluation: 'Exporter les évaluations à partir les échantillons sélectionnés',
     removeUserTrees: "Supprimer les arbres d'un utilisateur",
+    deleteUserTreesWarning: 'Attention : vous allez supprimer {count} arbre{plural} {user} dans ce sample',
   },
 
   // dialog window which displays create project card
@@ -419,7 +420,7 @@ export default {
   userSelect: {
     share: 'Partager',
     addUser: 'Ajouter un nouvel utilisateur',
-    roles: ['Admin', 'Validateur', 'Annotateur', 'Invité'],
+    roles: ['Admin', 'Annotateur', 'Invité'],
     revokeAccess: "Révoquer l'accès",
     noResult: 'Aucun résultat',
     copyLink: 'Copier le lien',

@@ -168,6 +168,9 @@ export default {
   deleteUserTrees(projectName: string, sampleName: string, username: string) {
     return API.delete(`/projects/${projectName}/samples/${sampleName}/trees/${username}`);
   },
+  copyUserTrees(projectName: string, sampleName: string, fromUser: string, toUser: string) {
+    return API.post(`/projects/${projectName}/samples/${sampleName}/trees/copy`, { fromUser, toUser });
+  },
   splitTree(projectName: string, sampleName: string, data: any) {
     return API.post(`/projects/${projectName}/samples/${sampleName}/trees/split`, data);
   },

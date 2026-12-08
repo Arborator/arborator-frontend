@@ -168,8 +168,8 @@ export default {
   deleteUserTrees(projectName: string, sampleName: string, username: string) {
     return API.delete(`/projects/${projectName}/samples/${sampleName}/trees/${username}`);
   },
-  copyUserTrees(projectName: string, sampleName: string, fromUser: string, toUser: string) {
-    return API.post(`/projects/${projectName}/samples/${sampleName}/trees/copy`, { fromUser, toUser });
+  copyUserTrees(projectName: string, sampleNames: string[], fromUser: string, toUser: string) {
+    return API.post(`/projects/${projectName}/trees/copy`, { sampleNames, fromUser, toUser }, { timeout: 600000 });
   },
   splitTree(projectName: string, sampleName: string, data: any) {
     return API.post(`/projects/${projectName}/samples/${sampleName}/trees/split`, data);

@@ -2,16 +2,16 @@
   <q-card style="width: 300vh">
     <q-card-section class="row items-center justify-between">
       <div class="text-h6">Copy user trees to another user</div>
-      <q-btn icon="close" flat round dense @click="$emit('close')" />
+      <q-btn icon="close" flat round dense @click="$emit('close')" :disable="isProcessing" />
     </q-card-section>
     <q-card-section class="q-gutter-md">
       <div>
         <label class="text-subtitle2">From</label>
-        <q-select outlined v-model="fromUser" label="Select user" :options="getTreesFrom" />
+        <q-select outlined v-model="fromUser" label="Select user" :options="getTreesFrom" :disable="isProcessing" />
       </div>
       <div>
         <label class="text-subtitle2">To</label>
-        <q-field outlined readonly>
+        <q-field outlined readonly :disable="isProcessing">
           <template v-slot:control>
             <div class="text-left">{{ toUser }}</div>
           </template>
@@ -25,19 +25,23 @@
         <q-icon name="info" />
         Source and destination cannot be the same
       </div>
-      <div class="row justify-center">
+      <div v-if="isProcessing" class="row items-center justify-center q-pa-lg">
+        <q-spinner size="40px" color="primary" />
+        <div class="q-ml-md">
+          <div class="text-subtitle1">Copying trees...</div>
+          <div class="text-caption text-grey">This may take a few moments</div>
+        </div>
+      </div>
+      <div v-else class="row justify-center">
         <q-btn 
           :disable="fromUser === '' || fromUser === toUser" 
           color="primary" 
-          @click="triggerConfirm(copyUserTrees)" 
+          @click="copyUserTrees()" 
           label="Copy Trees" 
         />
       </div>
     </q-card-section>
   </q-card>
-  <q-dialog v-model="confirmActionDial">
-    <ConfirmAction :parent-action="confirmActionCallback" :target-name="name" />
-  </q-dialog>
 </template>
 
 <script lang="ts">
@@ -49,12 +53,10 @@ import { sample_t } from '../../api/backend-types';
 import { useProjectStore } from '../../pinia/modules/project';
 import { useUserStore } from '../../pinia/modules/user';
 import { notifyError, notifyMessage } from '../../utils/notify';
-import ConfirmAction from '../shared/ConfirmAction.vue';
 
 export default defineComponent({
   name: 'CopyUserTreesDial',
   emits: ['userTreeCopied', 'close'],
-  components: { ConfirmAction },
   props: {
     selectedSamples: {
       type: Object as PropType<sample_t[]>,
@@ -62,10 +64,7 @@ export default defineComponent({
     },
   },
   data() {
-    const confirmActionCallback: CallableFunction = () => {};
     return {
-      confirmActionCallback,
-      confirmActionDial: false,
       fromUser: '',
       isProcessing: false,
     };
@@ -120,29 +119,19 @@ export default defineComponent({
   methods: {
     copyUserTrees() {
       this.isProcessing = true;
-      let completedCount = 0;
-      const totalSamples = this.selectedSamples.length;
+      const sampleNames = this.selectedSamples.map((sample) => sample.sampleName);
       
-      for (const sample of this.selectedSamples) {
-        api
-          .copyUserTrees(this.name, sample.sampleName, this.fromUser, this.username)
-          .then(() => {
-            completedCount++;
-            if (completedCount === totalSamples) {
-              this.isProcessing = false;
-              this.$emit('userTreeCopied');
-              notifyMessage({ message: `${this.fromTreeCount} trees from ${this.fromUser} copied to ${this.username}` });
-            }
-          })
-          .catch((error) => {
-            this.isProcessing = false;
-            notifyError({ error, caller: 'copyUserTrees' });
-          });
-      }
-    },
-    triggerConfirm(method: CallableFunction) {
-      this.confirmActionCallback = method;
-      this.confirmActionDial = true;
+      api
+        .copyUserTrees(this.name, sampleNames, this.fromUser, this.username)
+        .then(() => {
+          this.isProcessing = false;
+          this.$emit('userTreeCopied');
+          notifyMessage({ message: `${this.fromTreeCount} trees from ${this.fromUser} copied to ${this.username}` });
+        })
+        .catch((error) => {
+          this.isProcessing = false;
+          notifyError({ error, caller: 'copyUserTrees' });
+        });
     },
   },
 });

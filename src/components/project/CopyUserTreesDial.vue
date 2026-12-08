@@ -11,9 +11,13 @@
       </div>
       <div>
         <label class="text-subtitle2">To</label>
-        <q-select outlined v-model="toUser" label="Select user" :options="getToUsers" />
+        <q-field outlined readonly>
+          <template v-slot:control>
+            <div class="text-left">{{ toUser }}</div>
+          </template>
+        </q-field>
       </div>
-      <div v-if="fromUser && toUser && fromUser !== toUser && fromTreeCount > 0" class="bg-warning text-dark q-pa-md rounded-borders">
+      <div v-if="fromUser && fromUser !== toUser && fromTreeCount > 0" class="bg-warning text-dark q-pa-md rounded-borders">
         <q-icon name="warning" color="negative" />
         {{ copyWarningMessage }}
       </div>
@@ -23,7 +27,7 @@
       </div>
       <div class="row justify-center">
         <q-btn 
-          :disable="fromUser === '' || toUser === '' || fromUser === toUser" 
+          :disable="fromUser === '' || fromUser === toUser" 
           color="primary" 
           @click="triggerConfirm(copyUserTrees)" 
           label="Copy Trees" 
@@ -63,7 +67,7 @@ export default defineComponent({
       confirmActionCallback,
       confirmActionDial: false,
       fromUser: '',
-      toUser: '',
+      isProcessing: false,
     };
   },
   computed: {
@@ -80,6 +84,9 @@ export default defineComponent({
         return [...users, this.username];
       }
       return users;
+    },
+    toUser() {
+      return this.username;
     },
     fromTreeCount() {
       if (!this.fromUser) return 0;
@@ -112,14 +119,23 @@ export default defineComponent({
   },
   methods: {
     copyUserTrees() {
+      this.isProcessing = true;
+      let completedCount = 0;
+      const totalSamples = this.selectedSamples.length;
+      
       for (const sample of this.selectedSamples) {
         api
-          .copyUserTrees(this.name, sample.sampleName, this.fromUser, this.toUser)
+          .copyUserTrees(this.name, sample.sampleName, this.fromUser, this.username)
           .then(() => {
-            this.$emit('userTreeCopied');
-            notifyMessage({ message: `${this.fromTreeCount} trees from ${this.fromUser} copied to ${this.toUser}` });
+            completedCount++;
+            if (completedCount === totalSamples) {
+              this.isProcessing = false;
+              this.$emit('userTreeCopied');
+              notifyMessage({ message: `${this.fromTreeCount} trees from ${this.fromUser} copied to ${this.username}` });
+            }
           })
           .catch((error) => {
+            this.isProcessing = false;
             notifyError({ error, caller: 'copyUserTrees' });
           });
       }

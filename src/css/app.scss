@@ -38,6 +38,34 @@
   word-break: break-word;
 }
 
+/* Per-environment tint so dev/preprod are easy to tell apart from prod (prod is untouched). */
+.app-env-dev {
+  --env-bg: #e6f0ff;
+  --env-header-bg: #cfe2ff;
+}
+.app-env-preprod {
+  --env-bg: #fff4e0;
+  --env-header-bg: #ffe0b2;
+}
+.body--dark.app-env-dev {
+  --env-bg: #14213a;
+  --env-header-bg: #1b2d4f;
+}
+.body--dark.app-env-preprod {
+  --env-bg: #3a2a14;
+  --env-header-bg: #4d3719;
+}
+.app-env-dev .q-layout,
+.app-env-preprod .q-layout,
+.app-env-dev .q-page,
+.app-env-preprod .q-page {
+  background: var(--env-bg) !important;
+}
+.app-env-dev #main-header,
+.app-env-preprod #main-header {
+  background: var(--env-header-bg) !important;
+}
+
 .notify-error-message {
   max-width: min(960px, calc(100vw - 32px));
   align-items: flex-start;

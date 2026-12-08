@@ -129,11 +129,14 @@ module.exports = configure((ctx) => ({
   //     supportIE: false,
 
   build: {
-    env: ctx.dev
-      ? {
-          // so on dev we'll have
-          API: 'https://127.0.0.1:5000',
-        }
+    env: {
+      // used to tint the UI per environment (see app.scss)
+      APP_ENV: ctx.dev ? 'dev' : buildEnv === 'preprod' ? 'preprod' : 'prod',
+      ...(ctx.dev
+        ? {
+            // so on dev we'll have
+            API: 'https://127.0.0.1:5000',
+          }
         : buildEnv === 'preprod'
           ? {
             API: 'https://ag-preprod.grew.fr',
@@ -142,7 +145,8 @@ module.exports = configure((ctx) => ({
             // and on build (production):
             // API: JSON.stringify("https://arboratorgrew.elizia.net:8888"),
             API: 'https://arborator.grew.fr',
-          },
+          }),
+    },
     scopeHoisting: true,
     devtool: 'source-map',
     // vueRouterMode: 'history',

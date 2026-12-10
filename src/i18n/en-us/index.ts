@@ -467,6 +467,7 @@ export default {
     horizontalHint: 'Each sentence on a separate line, the tokens are separated by spaces.',
     verticalHint: 'Each token on a separate line, with an empty line indicating the end of sentence.',
     customUsername: "Custom UserId",
+    importWithChosenName: 'Import with chosen name',
     text: 'text',
     tokenizeBtn: 'Tokenize',
     selectFiles: 'Select one or multiple conll files',

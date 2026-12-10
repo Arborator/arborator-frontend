@@ -468,6 +468,7 @@ export default {
     horizontalHint: 'Chaque phrase se trouve sur une ligne séparée, les tokens sont séparés par des espaces..',
     verticalHint: 'Chaque token est écrit sur une ligne séparée, une ligne vide indiquant la fin de la phrase.',
     customUsername: "UserId personnalisé",
+    importWithChosenName: 'Importer avec un nom choisi',
     text: 'texte',
     tokenizeBtn: 'Tokéniser',
     selectFiles: 'Sélectionnez un ou plusieurs fichiers CONLL',

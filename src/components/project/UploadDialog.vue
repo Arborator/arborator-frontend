@@ -61,7 +61,18 @@
           <q-radio v-model="importMode" val="username" label="Import with username" />
           <q-radio v-model="importMode" val="usernameDraft" label="Import with username draft" />
           <q-radio v-if="isSynchronized" v-model="importMode" val="usernameAndStageAll" label="Import with username and stage all" />
+          <q-radio v-model="importMode" val="chosenName" :label="$t('uploadSample.importWithChosenName')" />
         </div>
+        <q-input
+          v-if="importMode === 'chosenName'"
+          outlined
+          dense
+          class="q-px-md"
+          v-model="customUserId"
+          :label="$t('uploadSample.customUsername')"
+          :error="!!customUserIdError"
+          :error-message="customUserIdError"
+        />
         <q-item>
           <q-item-section side top>
             <q-checkbox v-model="rtl" />
@@ -210,6 +221,9 @@ export default defineComponent({
       return this.$route.params.projectname as string;
     },
     disableTokenizeBtn() {
+      if (!this.isChosenNameValid) {
+        return false;
+      }
       if (this.option.value == 'plainText') {
         return this.text && !checkFilename(this.sampleName) && this.lang.value;
       } else {
@@ -217,17 +231,29 @@ export default defineComponent({
       }
     },
     disableUploadBtn() {
-      let disable = true;
+      if (!this.isChosenNameValid) {
+        return true;
+      }
       if (this.samplesWithoutSentIds.length > 0) {
-        disable = !this.generateNewSentIds;
-      } else if (this.uploadSample.attachment.file.length > 0 && this.userId !== 'other') {
-        disable = false;
+        return !this.generateNewSentIds;
       }
-      else if (this.uploadSample.attachment.file.length > 0 && this.userId === 'other' && this.customUserId !== '') {
-        disable = false;
-      }
-      return disable;
+      return this.uploadSample.attachment.file.length === 0;
     },
+    customUserIdError(): string {
+      if (this.importMode !== 'chosenName') {
+        return '';
+      }
+      const customUserId = this.customUserId.trim();
+      if (customUserId && this.reservedUserIds.includes(customUserId)) {
+        return `${customUserId} ${this.$t('uploadSample.reservedUsernameError')}`;
+      }
+      return '';
+    },
+    isChosenNameValid(): boolean {
+      return this.importMode !== 'chosenName'
+        || (this.customUserId.trim() !== '' && this.customUserIdError === '');
+    },
+
     hasNewFeatures() {
       return this.newFeatsList.length >  0 || this.newPosList.length > 0 || this.newRelationsList.length > 0 || this.newMiscList.length > 0;
     }
@@ -440,7 +466,7 @@ export default defineComponent({
         });
     },
     selectedUserId() {
-      return this.username;
+      return this.importMode === 'chosenName' ? this.customUserId.trim() : this.username;
     },
     closeDialog() {
       this.uploadDialModel = false;

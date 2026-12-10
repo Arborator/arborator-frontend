@@ -30,7 +30,7 @@
         </q-btn>
 
         <q-btn
-          v-if="collaborativeMode && isAdmin && hasGithubAccess && isSynchronized"
+          v-if="isAdmin && hasGithubAccess && isSynchronized"
           no-caps
           color="primary"
           @click="stageAllTreesForUser(username)"
@@ -239,7 +239,7 @@ export default defineComponent({
     };
   },
   computed: {
-    ...mapState(useProjectStore, ['featuresSet', 'name', 'config', 'blindAnnotationMode', 'collaborativeMode', 'isAdmin']),
+    ...mapState(useProjectStore, ['featuresSet', 'name', 'config', 'blindAnnotationMode', 'isAdmin']),
     ...mapState(useTreesStore, ['trees', 'filteredTrees', 'numberOfTreesPerUser', 'numberOfTrees', 'userIds', 'sortedSentIds']),
     ...mapState(useTagsStore, ['userTags']),
     ...mapWritableState(useTreesStore, [
@@ -269,7 +269,7 @@ export default defineComponent({
       return idf;
     },
     isNonCollaborativeMode() {
-      return !this.collaborativeMode;
+      return false;
     },
     hasActiveFilters(): boolean {
       return (

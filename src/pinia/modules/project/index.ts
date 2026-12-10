@@ -35,9 +35,6 @@ export const useProjectStore = defineStore('project', {
         // people not logged in can't save in any case
         return false;
       }
-      if (!this.collaborativeMode && !this.isAdmin) {
-        return false;
-      }
       if (this.isAdmin && this.blindAnnotationMode) {
         // In the blind annotation Admin can't save a tree. They can only save special tree : base_tree and Validated
         return false;
@@ -112,7 +109,6 @@ export const useProjectStore = defineStore('project', {
           this.freezed = response.data.freezed;
           this.config = response.data.config;
           this.language = response.data.language;
-          this.collaborativeMode = response.data.collaborativeMode;
         })
         .then(() => {
           api.getProjectImage(projectName).then((response) => {

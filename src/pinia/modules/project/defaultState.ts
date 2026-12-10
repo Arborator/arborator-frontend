@@ -18,7 +18,6 @@ interface configState {
   languageDetected: boolean;
   diffMode: boolean;
   diffUserId: string;
-  collaborativeMode: boolean;
   reloadProjects: boolean;
   reloadSamples: boolean;
   shownFeatures: string[];
@@ -45,7 +44,6 @@ export default function defaultState(): configState {
     languageDetected: false,
     diffMode: false,
     diffUserId: '',
-    collaborativeMode: true,
     reloadProjects: false,
     reloadSamples: false,
     shownFeatures: ['FORM', 'UPOS', 'LEMMA', 'MISC.Gloss'],

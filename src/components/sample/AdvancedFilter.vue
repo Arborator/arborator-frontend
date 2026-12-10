@@ -29,13 +29,13 @@
           </div>
         </q-btn>
 
-        <q-btn
-          v-if="isAdmin && hasGithubAccess && isSynchronized"
-          no-caps
-          color="primary"
-          @click="stageAllTreesForUser(username)"
-        >
-          Save & Stage all
+        <q-btn v-if="isAdmin && hasGithubAccess && isSynchronized" no-caps no-wrap color="primary" @click="stageAllTreesForUser(username)">
+          <div class="row items-center no-wrap">
+            <div class="text-center">Save & Stage all</div>
+            <q-badge v-if="pendingModifications.size > 0" color="red" class="q-ml-sm" floating>
+              {{ pendingModifications.size }}
+            </q-badge>
+          </div>
           <q-tooltip>Stage all {{ username }} trees in this sample for next GitHub push</q-tooltip>
         </q-btn>
       </div>

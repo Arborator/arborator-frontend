@@ -88,8 +88,22 @@
                       <div class="row items-center q-mb-sm">
                         <span class="text-subtitle2 text-weight-bold text-positive">Sentences staged for push</span>
                         <q-badge color="positive" text-color="white" :label="`${sample.staged_list.length}`" class="q-ml-sm" />
+                        <q-btn
+                          unelevated
+                          round
+                          dense
+                          size="sm"
+                          color="positive"
+                          text-color="white"
+                          class="q-ml-sm"
+                          :icon="stagedSamples[sample.sample_name] ? 'expand_more' : 'expand_less'"
+                          @click="stagedSamples[sample.sample_name] = !stagedSamples[sample.sample_name]"
+                        >
+                          <q-tooltip>{{ stagedSamples[sample.sample_name] ? 'Show staged sentences' : 'Hide staged sentences' }}</q-tooltip>
+                        </q-btn>
                       </div>
-                      <div class="staged-list column q-gutter-sm">
+                      <div v-show="!stagedSamples[sample.sample_name]" class="staged-list column q-gutter-sm">
+
                         <div 
                           v-for="staged in sample.staged_list" 
                           :key="`${staged.sent_id}_${staged.tree_user_id}`" 
@@ -282,6 +296,7 @@ export default defineComponent({
       statusEntries: [] as any[],
       selectedSamples: [] as string[],
       selectedModifiedSamples: [] as boolean[],
+      stagedSamples: {} as Record<string, boolean>,
       pullAffectedSamples: [] as any[],
       message: '',
       isSubmitting: false,

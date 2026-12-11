@@ -171,6 +171,9 @@ export default {
   copyUserTrees(projectName: string, sampleNames: string[], fromUser: string, toUser: string) {
     return API.post(`/projects/${projectName}/trees/copy`, { sampleNames, fromUser, toUser }, { timeout: 600000 });
   },
+  countOverwrittenTrees(projectName: string, sampleNames: string[], fromUser: string, toUser: string) {
+    return API.post(`/projects/${projectName}/trees/copy/overlap`, { sampleNames, fromUser, toUser }, { timeout: 600000 });
+  },
   splitTree(projectName: string, sampleName: string, data: any) {
     return API.post(`/projects/${projectName}/samples/${sampleName}/trees/split`, data);
   },

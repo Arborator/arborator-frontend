@@ -17,7 +17,8 @@
           </template>
         </q-field>
       </div>
-      <div v-if="fromUser && fromUser !== toUser && fromTreeCount > 0" class="bg-warning text-dark q-pa-md rounded-borders">
+      <div v-if="fromUser && fromUser !== toUser && overwriteCount > 0" class="bg-warning text-dark q-pa-md rounded-borders">
+
         <q-icon name="warning" color="negative" />
         {{ copyWarningMessage }}
       </div>
@@ -67,7 +68,13 @@ export default defineComponent({
     return {
       fromUser: '',
       isProcessing: false,
+      overwriteCount: 0,
     };
+  },
+  watch: {
+    fromUser() {
+      this.loadOverwriteCount();
+    },
   },
   computed: {
     ...mapState(useProjectStore, ['name']),
@@ -97,26 +104,35 @@ export default defineComponent({
       }
       return count;
     },
-    toTreeCount() {
-      if (!this.toUser) return 0;
-      let count = 0;
-      for (const sample of this.selectedSamples) {
-        if (sample.treeByUser && sample.treeByUser[this.toUser]) {
-          count += sample.treeByUser[this.toUser];
-        }
-      }
-      return count;
-    },
     copyWarningMessage() {
-      const plural = this.toTreeCount > 1 ? 's' : '';
+      const plural = this.overwriteCount > 1 ? 's' : '';
       return this.$t('projectOptions.copyUserTreesWarning', {
-        count: this.toTreeCount,
+        count: this.overwriteCount,
         plural,
         toUser: this.toUser,
       });
     },
   },
   methods: {
+    loadOverwriteCount() {
+      if (!this.fromUser || this.fromUser === this.toUser) {
+        this.overwriteCount = 0;
+        return;
+      }
+      const sampleNames = this.selectedSamples.map((sample) => sample.sampleName);
+      const requestedFromUser = this.fromUser;
+      api
+        .countOverwrittenTrees(this.name, sampleNames, requestedFromUser, this.toUser)
+        .then((response) => {
+          if (requestedFromUser === this.fromUser) {
+            this.overwriteCount = response.data.count;
+          }
+        })
+        .catch((error) => {
+          notifyError({ error, caller: 'countOverwrittenTrees' });
+        });
+    },
+
     copyUserTrees() {
       this.isProcessing = true;
       const sampleNames = this.selectedSamples.map((sample) => sample.sampleName);

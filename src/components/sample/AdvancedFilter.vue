@@ -29,15 +29,17 @@
           </div>
         </q-btn>
 
-        <q-btn v-if="isAdmin && hasGithubAccess && isSynchronized" no-caps no-wrap color="primary" @click="stageAllTreesForUser(username)">
-          <div class="row items-center no-wrap">
-            <div class="text-center">Save & Stage all</div>
-            <q-badge v-if="pendingModifications.size > 0" color="red" class="q-ml-sm" floating>
-              {{ pendingModifications.size }}
-            </q-badge>
-          </div>
-          <q-tooltip>Stage all {{ username }} trees in this sample for next GitHub push</q-tooltip>
-        </q-btn>
+        <div v-if="isAdmin && hasGithubAccess && isSynchronized">
+          <q-btn no-caps no-wrap color="primary" :disable="hasStagedByOthers" @click="stageAllTreesForUser(username)">
+            <div class="row items-center no-wrap">
+              <div class="text-center">Save & Stage all</div>
+              <q-badge v-if="pendingModifications.size > 0" color="red" class="q-ml-sm" floating>
+                {{ pendingModifications.size }}
+              </q-badge>
+            </div>
+          </q-btn>
+          <q-tooltip>{{ stageAllTooltip }}</q-tooltip>
+        </div>
       </div>
     </div>
     <div class="col-auto">
@@ -258,6 +260,17 @@ export default defineComponent({
     ]),
     ...mapWritableState(useGithubStore, ['reloadCommits']),
     ...mapState(useUserStore, ['isLoggedIn', 'username']),
+    ...mapState(useGithubStore, ['stagedTrees']),
+    hasStagedByOthers(): boolean {
+      return Object.values(this.stagedTrees).some(
+        (info) => info.status === 'staged' && info.by !== this.username
+      );
+    },
+    stageAllTooltip(): string {
+      return this.hasStagedByOthers
+        ? 'Stage all is disabled: other users already have staged trees in this sample'
+        : `Stage all ${this.username} trees in this sample for next GitHub push`;
+    },
     sampleName() {
       return this.$route.params.samplename as string;
     },

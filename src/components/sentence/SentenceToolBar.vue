@@ -17,7 +17,7 @@
 
     <template v-if="openTabUser !== ''">
       <q-btn
-        v-if="openTabUser === 'github' && isAdmin && hasGithubAccess && isSynchronized"
+        v-if="openTabUser === 'github' && collaborativeMode && isAdmin && hasGithubAccess && isSynchronized"
         flat
         round
         dense
@@ -29,7 +29,7 @@
       </q-btn>
 
       <q-btn
-        v-if="openTabUser === 'github' && isAdmin && hasGithubAccess && isSynchronized"
+        v-if="openTabUser === 'github' && collaborativeMode && isAdmin && hasGithubAccess && isSynchronized"
         flat
         round
         dense
@@ -110,7 +110,7 @@
       </q-btn>
 
       <q-btn 
-        v-if="canSaveTreeInProject && isAdmin && hasGithubAccess && isSynchronized && !isOwnDraftUser(openTabUser) && !isDraftUser(openTabUser)" 
+        v-if="canSaveTreeInProject && collaborativeMode && isAdmin && hasGithubAccess && isSynchronized && !isOwnDraftUser(openTabUser) && !isDraftUser(openTabUser)" 
         flat 
         round 
         dense 
@@ -124,7 +124,7 @@
       </q-btn>
 
       <q-btn
-        v-if="canSaveTreeInProject && isAdmin && hasGithubAccess && isSynchronized && !isOwnDraftUser(openTabUser) && !isDraftUser(openTabUser)"
+        v-if="canSaveTreeInProject && collaborativeMode && isAdmin && hasGithubAccess && isSynchronized && !isOwnDraftUser(openTabUser) && !isDraftUser(openTabUser)"
         flat
         round
         dense
@@ -418,6 +418,7 @@ export default defineComponent({
       'canSaveTreeInProject',
       'diffMode',
       'diffUserId',
+      'collaborativeMode'
     ]),
     ...mapState(useUserStore, ['username', 'isLoggedIn']),
     ...mapState(useTreesStore, ['sortedSentIds']),
@@ -443,18 +444,21 @@ export default defineComponent({
       return !!this.openTabUser
         && this.openTabUser !== 'github'
         && !this.isOwnDraftUser(this.openTabUser)
-        && this.canSaveTreeInProject;
+        && this.canSaveTreeInProject
+        && this.collaborativeMode;
     },
     canShowSaveAsUsernameOrOthersDraft() {
       return this.canShowSaveAsUsername;
     },
     canShowSaveDraftOnly() {
       return this.isOwnDraftUser(this.openTabUser)
-        && this.canSaveTreeInProject;
+        && this.canSaveTreeInProject
+        && this.collaborativeMode;
     },
     canShowSaveAsUsernameForOwnDraft() {
       return this.isOwnDraftUser(this.openTabUser)
-        && this.canSaveTreeInProject;
+        && this.canSaveTreeInProject
+        && this.collaborativeMode;
     },
     currentTreeStagingInfo() {
       if (!this.openTabUser || this.openTabUser === 'validated' || this.openTabUser === 'github') {

@@ -29,7 +29,7 @@
           </div>
         </q-btn>
 
-        <div v-if="isAdmin && hasGithubAccess && isSynchronized">
+        <div v-if="collaborativeMode && isAdmin && hasGithubAccess && isSynchronized">
           <q-btn no-caps no-wrap color="primary" :disable="hasStagedByOthers" @click="stageAllTreesForUser(username)">
             <div class="row items-center no-wrap">
               <div class="text-center">Stage all</div>
@@ -40,6 +40,15 @@
           </q-btn>
           <q-tooltip>{{ stageAllTooltip }}</q-tooltip>
         </div>
+        <!-- <q-btn
+          v-if="collaborativeMode && isAdmin && hasGithubAccess && isSynchronized"
+          no-caps
+          color="primary"
+          @click="stageAllTreesForUser(username)"
+        >
+          Save & Stage all
+          <q-tooltip>Stage all {{ username }} trees in this sample for next GitHub push</q-tooltip>
+        </q-btn> -->
       </div>
     </div>
     <div class="col-auto">
@@ -255,7 +264,7 @@ export default defineComponent({
     };
   },
   computed: {
-    ...mapState(useProjectStore, ['featuresSet', 'name', 'config', 'blindAnnotationMode', 'isAdmin']),
+    ...mapState(useProjectStore, ['featuresSet', 'name', 'config', 'blindAnnotationMode', 'collaborativeMode', 'isAdmin']),
     ...mapState(useTreesStore, ['trees', 'filteredTrees', 'numberOfTreesPerUser', 'numberOfTrees', 'userIds', 'sortedSentIds']),
     ...mapState(useTagsStore, ['userTags']),
     ...mapWritableState(useTreesStore, [
@@ -320,7 +329,7 @@ export default defineComponent({
       return idf;
     },
     isNonCollaborativeMode() {
-      return false;
+      return !this.collaborativeMode;
     },
     hasActiveFilters(): boolean {
       return (

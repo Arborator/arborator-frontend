@@ -14,6 +14,7 @@
       :can-redo="canRedo"
       :has-github-access="hasGithubAccess"
       :is-synchronized="isSynchronized"
+      :github-comparison-status="githubComparison?.status"
     ></SentenceToolBar>
 
     <div>

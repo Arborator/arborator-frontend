@@ -393,6 +393,11 @@ export default defineComponent({
       type: Boolean as PropType<boolean>,
       required: false,
       default: false,
+    },
+    githubComparisonStatus: {
+      type: String as PropType<string>,
+      required: false,
+      default: undefined,
     }
   },
   data() {
@@ -476,6 +481,10 @@ export default defineComponent({
       };
     },
     canStageCurrentTree() {
+      if (this.githubComparisonStatus === 'same') {
+        return false;
+      }
+
       const canStageByOwnership = !this.activeSentenceStaging || this.activeSentenceStaging.by === this.username;
       if (!canStageByOwnership) {
         return false;
@@ -491,6 +500,10 @@ export default defineComponent({
       return this.currentTreeStagingInfo?.status === 'staged';
     },
     stageTooltip() {
+      if (this.githubComparisonStatus === 'same') {
+        return 'No changes compared to GitHub';
+      }
+
       if (this.currentTreeStagingInfo?.status === 'pushed' && !this.hasUnsavedChanges) {
         return 'Tree already pushed to GitHub and unchanged';
       }

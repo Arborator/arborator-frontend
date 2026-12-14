@@ -35,6 +35,10 @@ export default defineComponent({
     ...mapState(useProjectStore, ['invalidProjectError']),
   },
   mounted() {
+    if (process.env.APP_ENV !== 'prod') {
+      document.body.classList.add(`app-env-${process.env.APP_ENV}`);
+    }
+
     const userStore = useUserStore();
     userStore.checkSession().then(() => console.log('App.vue session checked with pinia store'));
 

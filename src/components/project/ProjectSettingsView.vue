@@ -83,7 +83,7 @@
               </div>
             </q-item-section>
           </q-item>
-          <q-item v-if="collaborativeMode">
+          <q-item>
             <q-item-section>
               <q-item-label>{{ $t('projectSettings.toggleBlindAnnotationMode') }}</q-item-label>
               <q-item-label caption>{{ $t('projectSettings.toggleBlindAnnotationModeCaption') }}</q-item-label>
@@ -92,7 +92,7 @@
               <q-toggle v-model="blindAnnotationModeLocal" color="primary" checked-icon="check" unchecked-icon="clear" />
             </q-item-section>
           </q-item>
-          <q-item v-if="collaborativeMode">
+          <q-item>
             <q-item-section>
               <q-item-label>{{ $t('projectSettings.toggleDiffMode') }}</q-item-label>
               <q-item-label caption>{{ $t('projectSettings.toggleDiffModeCaption') }}</q-item-label>
@@ -101,7 +101,7 @@
               <q-toggle v-model="diffModeLocal" color="primary" checked-icon="check" unchecked-icon="clear" />
             </q-item-section>
           </q-item>
-          <q-item v-if="isOwner">
+          <q-item v-if="isAdmin">
             <q-item-section>
               <q-item-label>{{ $t('projectSettings.freezeProject') }}</q-item-label>
               <q-item-label caption>{{ $t('projectSettings.freezeProjectCaption') }}</q-item-label>
@@ -110,7 +110,7 @@
               <q-toggle v-model="freezedLocal" color="primary" checked-icon="check" unchecked-icon="clear" />
             </q-item-section>
           </q-item>
-          <q-item v-if="collaborativeMode">
+          <q-item>
             <q-item-section>
               <q-item-label>{{ $t('projectSettings.chooseUserDiff') }}</q-item-label>
               <q-item-label caption>{{ $t('projectSettings.chooseUserDiffCaption') }}</q-item-label>
@@ -166,7 +166,7 @@
     </q-card-section>
 
     <q-card-section class="full row justify-between q-gutter-md">
-      <UserSelect v-if="collaborativeMode" :project-name="projectName" />
+      <UserSelect :project-name="projectName" />
       <q-card flat bordered class="col">
         <q-card-section>
           <div class="text-h6 text-center">
@@ -320,7 +320,7 @@ export default defineComponent({
       'config'
     ]),
     ...mapState(useProjectStore, [
-      'isOwner',
+      'isAdmin',
       'shownFeaturesChoices',
       'shownMetaChoices',
       'annotationFeatures',
@@ -330,7 +330,6 @@ export default defineComponent({
       'image',
       'language',
       'languagesList',
-      'collaborativeMode',
       'freezed', 
       'config'
     ]),

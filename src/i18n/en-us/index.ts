@@ -156,7 +156,7 @@ export default {
     tooltipSearch: 'Search a sample',
     search: 'Search',
     users: 'User',
-    tableFields: ['Name', 'Nb sentences', 'Nb tokens', 'Trees from', 'Blind annotation level'],
+    tableFields: ['Name', 'Nb sentences', 'Nb tokens', 'Trees from', 'Blind annotation level', 'Nb staged', 'nb pushed'],
   },
 
   // Component project options
@@ -166,6 +166,9 @@ export default {
     tooltipExportSample: 'Export selected samples',
     tooltipExportEvaluation: 'Export evaluations from selected samples',
     removeUserTrees: 'Remove user trees',
+    copyUserTrees: 'Copy user trees',
+    deleteUserTreesWarning: 'Attention: you are about to delete {count} tree{plural} {user} in this sample',
+    copyUserTreesWarning: 'Attention: you are about to overwrite {count} tree{plural} {toUser}',
   },
 
   // dialog window which displays create project card
@@ -183,10 +186,6 @@ export default {
     annotMode: 'Annotation mode',
     blindAnnot: 'Blind annotation',
     blindAnnotCaption: "In this case the annotators will not be able to see others' trees.",
-    collaborativeMode: 'Collaborative Mode',
-    collaborativeAnnot: 'Collaborative Annotation',
-    collaborativeAnnotCaption:
-      'If you uncheck this option, you will be the only user to maintain this project, and only validated trees will be used. This action is irreversible, so please make sure you really want to uncheck this option.',
   },
 
   exportSamples: {
@@ -280,7 +279,7 @@ export default {
     resetUD: 'reset to UD',
     resetSUD: 'reset to SUD',
     freezeProject: 'Freeze project',
-    freezeProjectCaption: 'Only the owner can freeze this project',
+    freezeProjectCaption: 'Only an admin can freeze this project',
   },
   settingsPage: {
     title: 'Personal information',
@@ -318,10 +317,10 @@ export default {
       selectAll: 'Select all',
       clearSelection: 'Clear selection',
       showChanges: 'Show diff',
-      resetOne: 'Reset this file',
-      resetSelected: 'Reset selection',
-      resetMessage: 'Selected changes were reset',
-      resetConfirmMessage: '{count} change{plural} will be discarded. Do you really want to proceed?',
+      resetOne: 'Discard changes in this file',
+      resetSelected: 'Discard changes',
+      resetMessage: 'Selected changes were Discarded',
+      resetConfirmMessage: '{count} change{plural} will be Discarded. Do you really want to proceed?',
       resetConfirmHint: 'Type the project name: {projectName}',
       resetConfirmLabel: 'Project name*',
       commitInput: 'Commit message',
@@ -366,6 +365,12 @@ export default {
     validation: 'Validation Issues',
     notDetectedLang: ["The project language wasn't detected in UD languages list", '(UD Languages list)'],
     noValidationIssues: 'Your annotation has no issues',
+    ingithub: 'This sentence is the same on GitHub',
+    outgithub: 'This sentence does not exist on GitHub',
+    githubDiffclick: 'Click to view',
+    githubDiffOne: 'difference with GitHub',
+    githubDiffMany: 'differences with GitHub',
+    
   },
   tagsMenu: {
     enterTags: 'Enter tags',
@@ -412,12 +417,12 @@ export default {
   userSelect: {
     share: 'Share',
     addUser: 'Add new user',
-    roles: ['Admin', 'Validator', 'Annotator', 'Guest'],
+    roles: ['Admin', 'Annotator'],
     revokeAccess: 'Revoke Access',
     noResult: 'No result',
     copyLink: 'Copy Link',
     role: 'Role',
-    owner: 'Owner',
+    owner: 'Admin',
     userAccess: 'Users with access',
     sendNotfi: 'Send notification',
   },
@@ -462,6 +467,7 @@ export default {
     horizontalHint: 'Each sentence on a separate line, the tokens are separated by spaces.',
     verticalHint: 'Each token on a separate line, with an empty line indicating the end of sentence.',
     customUsername: "Custom UserId",
+    importWithChosenName: 'Import with chosen name',
     text: 'text',
     tokenizeBtn: 'Tokenize',
     selectFiles: 'Select one or multiple conll files',
@@ -480,10 +486,9 @@ export default {
   advancedFilter: {
     textFilter: 'Text filter',
     sentIdFilter: 'Sent_id filter',
-    applyFilter: 'Apply filter',
     filter: 'Filters',
     advancedFilter: 'Advanced Filter',
-    clearAll: 'Clear All',
+    clearAll: 'Clear all filters',
     usersSelect: 'Select set of users',
     users: 'Users',
     filterOperators: ['Have', 'Not Have'],
@@ -539,7 +544,8 @@ export default {
       'The sent_id is the same sent_id used in the second sentence',
       'The sent_id is the same sent_id used in the first sentence',
     ],
-    selectMergeLabel: 'Select the sent_id of the phrase you wish to merge with the current phrase',
+    selectMergeLabel: 'Select the previous or next sentence to merge',
+    selectAdjacentError: 'Select an adjacent sentence to merge',
     proposedMetadata: 'Proposed Metadata',
     showResultBtn: 'Show results',
   },

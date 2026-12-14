@@ -21,7 +21,7 @@
     <q-item-section side>
       <q-item-label lines="1">
         <q-avatar color="primary" size="1.2rem" text-color="white">
-          <img :src="project.ownerAvatarUrl" alt="owner" />
+          <img :src="project.ownerAvatarUrl" alt="admin" />
           <q-tooltip>
             {{ project.owner }}
           </q-tooltip>

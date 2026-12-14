@@ -90,6 +90,8 @@ import { useProjectStore } from 'src/pinia/modules/project';
 import { useUserStore } from 'src/pinia/modules/user';
 import { PropType, defineComponent } from 'vue';
 
+const DRAFT_USER_PATTERN = /_draft\d+$/;
+
 export default defineComponent({
   name: 'TreesTypeSelect',
   props: {
@@ -106,12 +108,11 @@ export default defineComponent({
     const treeTypes = [
       { value: 'recent', label: this.$t('grewSearch.recentTree'), icon: 'schedule' },
       { value: 'user', label: this.$t('grewSearch.userTree') },
-      { value: 'validated', label: this.$t('grewSearch.validatedTree'), icon: 'verified' },
       { value: 'all', label: this.$t('grewSearch.allTree'), icon: 'groups' },
       { value: 'base_tree', label: this.$t('grewSearch.baseTree'), icon: 'linear_scale' },
       { value: 'others', label: this.$t('grewSearch.otherTree'), icon: 'person' },
     ];
-    const treeType = this.collaborativeMode ?  this.treeOptions()[0] : treeTypes[2];
+    const treeType = this.treeOptions()[0];
     const selectedSamples: sample_t[] = [];
     return {
       selectedSamples,
@@ -123,7 +124,6 @@ export default defineComponent({
   computed: {
     ...mapState(useUserStore, ['avatar']),
     ...mapState(useGrewSearchStore, ['grewTreeTypes', 'lastQuery']),
-    ...mapState(useProjectStore, ['collaborativeMode']),
     treeOptions(): any[] {
       if (this.grewOption != 'REWRITE') {
         return this.treeTypes.filter((element) => this.grewTreeTypes.includes(element.value));
@@ -133,7 +133,8 @@ export default defineComponent({
     },
     treesFrom() {
       const samples = this.selectedSamples.length ? this.selectedSamples : this.samples;
-      return [...new Set(samples.map((sample) => sample.treesFrom).reduce((a: string[], b: string[]) => [...a, ...b], []))];
+      const treesFrom: string[] = [...new Set(samples.map((sample) => sample.treesFrom).reduce((a: string[], b: string[]) => [...a, ...b], []))];
+      return treesFrom.filter((user) => user !== 'github' && !DRAFT_USER_PATTERN.test(user));
     },
   },
   watch: {
@@ -144,9 +145,7 @@ export default defineComponent({
     },
   },
   mounted() {
-    if (this.collaborativeMode) {
-      this.treeType = this.lastQuery !== null ? this.treeTypes.filter((option) => option.value === this.lastQuery?.userType)[0] : this.treeOptions[0];
-    }
+    this.treeType = this.lastQuery !== null ? this.treeTypes.filter((option) => option.value === this.lastQuery?.userType)[0] : this.treeOptions[0];
     this.emitSelectedValues();
   },
   methods: {

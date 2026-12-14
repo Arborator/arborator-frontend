@@ -13,24 +13,34 @@
       </q-btn>
     </div>
     <div class="col-auto" v-if="isLoggedIn && !blindAnnotationMode">
-      <q-btn-dropdown 
-        :disable="!pendingModifications.size"
-        color="primary"
-      >
-        <template v-slot:label>
+      <q-separator vertical />
+      <div class="row items-center q-gutter-sm no-wrap">
+        <q-btn 
+          no-caps
+          :disable="!pendingModifications.size"
+          color="primary"
+          @click="saveAllTreesAs(username)"
+        >
           <div class="row items-center no-wrap">
             <div class="text-center">{{ $t('advancedFilter.savePendingTrees') }}</div>
             <q-badge v-if="pendingModifications.size > 0" color="red" class="q-ml-sm" floating>
               {{ pendingModifications.size }}
             </q-badge>
           </div>
-        </template>
-        <q-list>
-          <q-item v-for="user in userIdsWithValidated" :key="user" :disable="!SaveAs[user]" clickable v-close-popup @click="saveAllTreesAs(user)">
-            <q-item-section>{{ $t('grewSearch.applyRuleAs', [user]) }}</q-item-section>
-          </q-item>
-        </q-list>
-      </q-btn-dropdown>
+        </q-btn>
+
+        <div v-if="isAdmin && hasGithubAccess && isSynchronized">
+          <q-btn no-caps no-wrap color="primary" :disable="hasStagedByOthers" @click="stageAllTreesForUser(username)">
+            <div class="row items-center no-wrap">
+              <div class="text-center">Stage all</div>
+              <q-badge v-if="stageableCount > 0 && stagedAllSampleName !== sampleName" color="red" class="q-ml-sm" floating>
+                {{ stageableCount }}
+              </q-badge>
+            </div>
+          </q-btn>
+          <q-tooltip>{{ stageAllTooltip }}</q-tooltip>
+        </div>
+      </div>
     </div>
     <div class="col-auto">
       <q-btn 
@@ -41,6 +51,9 @@
       >
         {{ $t('advancedFilter.filter') }}
       </q-btn>
+    </div>
+    <div class="col-auto" v-if="hasActiveFilters">
+      <q-btn flat color="primary" icon="filter_alt_off" :label="$t('advancedFilter.clearAll')" @click="clearAll()" />
     </div>
   </div>
   <div class="q-pa-md" v-show="showAdvancedFilters">
@@ -67,6 +80,7 @@
           </template>
         </q-input>
       </div>
+      <!-- Tags filter temporarily disabled (not reactive yet)
       <div class="col-12 col-sm-1">
         <q-select
           outlined
@@ -88,6 +102,7 @@
           </template>
         </q-select>
       </div>
+      -->
       <div class="col-12 col-sm-1">
         <q-select
           outlined
@@ -98,10 +113,16 @@
           @update:model-value="orderFilteredTrees(order)"
          />
       </div>
+      <div class="col-12 col-sm-auto" v-if="isSynchronized">
+        <q-checkbox v-model="filterNotStaged" label="Not staged" color="primary" />
+      </div>
+      <div class="col-12 col-sm-auto" v-if="isSynchronized">
+        <q-checkbox v-model="filterNotPushed" label="Not pushed" color="primary" />
+      </div>
     </div>
       <div v-show="showAdvancedFilters" v-for="(filter, index) in listFilters" :key="index" class="advanced-filter-row q-pt-md">
         <div class="row q-gutter-md q-pt-md items-center">
-          <div class="col-12 col-sm-1">
+          <div class="col-12 col-md-2">
             <q-select
               outlined
               dense
@@ -143,9 +164,6 @@
         </q-select>
         <q-btn v-if="index != 0" outline size="md" color="primary" icon="delete" @click="removeRow(index)" />
         <q-btn v-if="index == listFilters.length - 1 && index < 3" outline size="md" color="primary" icon="add" @click="addRow()" />
-        <div class="col-12 col-sm-auto">
-          <q-btn flat color="primary" @click="clearAll()">{{ $t('advancedFilter.clearAll') }}</q-btn>
-      </div>
       </div>
     </div>
   </div>
@@ -165,6 +183,14 @@ import { debounce } from 'quasar';
 import { defineComponent, PropType } from 'vue';
 import { api } from 'src/boot/axios';
 import Breadcrumbs from 'src/layouts/Breadcrumbs.vue';
+
+function normalizeConllForComparison(conll: string): string {
+  return conll
+    .split('\n')
+    .filter((line: string) => !line.startsWith('# user_id =') && !line.startsWith('# timestamp ='))
+    .join('\n')
+    .trim();
+}
 
 interface filter_t {
   setUsers: string[];
@@ -187,7 +213,22 @@ export default defineComponent({
     parentOnValidate: {
       type: Function as PropType<CallableFunction>,
       required: true,
-    }
+    },
+    hasGithubAccess: {
+      type: Boolean as PropType<boolean>,
+      required: false,
+      default: false,
+    },
+    isSynchronized: {
+      type: Boolean as PropType<boolean>,
+      required: false,
+      default: false,
+    },
+    githubReferenceTrees: {
+      type: Object as PropType<{ [sentId: string]: string }>,
+      required: false,
+      default: () => ({}),
+    },
   },
   data() {
     const filterOperators: element_t[] = [
@@ -208,10 +249,13 @@ export default defineComponent({
       order: 'initial',
       orderOptions: ['initial', 'ascending', 'descending'],
       showAdvancedFilters: false,
+      filterNotPushed: false,
+      filterNotStaged: false,
+      stagedAllSampleName: '',
     };
   },
   computed: {
-    ...mapState(useProjectStore, ['featuresSet', 'name', 'config', 'blindAnnotationMode', 'collaborativeMode', 'isAdmin']),
+    ...mapState(useProjectStore, ['featuresSet', 'name', 'config', 'blindAnnotationMode', 'isAdmin']),
     ...mapState(useTreesStore, ['trees', 'filteredTrees', 'numberOfTreesPerUser', 'numberOfTrees', 'userIds', 'sortedSentIds']),
     ...mapState(useTagsStore, ['userTags']),
     ...mapWritableState(useTreesStore, [
@@ -224,10 +268,47 @@ export default defineComponent({
       'featuresSetForDiffs',
       'featuresSetForNotDiffs',
       'selectedTags',
-      'pendingModifications'
+      'pendingModifications',
+      'filterNotPushed',
+      'filterNotStaged',
     ]),
     ...mapWritableState(useGithubStore, ['reloadCommits']),
     ...mapState(useUserStore, ['isLoggedIn', 'username']),
+    ...mapState(useGithubStore, ['stagedTrees']),
+    hasStagedByOthers(): boolean {
+      const sentPrefixes = Object.keys(this.trees).map((sentId) => `${sentId}_`);
+      return Object.entries(this.stagedTrees).some(
+        ([key, info]) =>
+          info.status === 'staged'
+          && info.by !== this.username
+          && sentPrefixes.some((prefix) => key.startsWith(prefix))
+      );
+    },
+    stageableCount(): number {
+      if (!this.username) {
+        return 0;
+      }
+      let count = 0;
+      for (const [sentId, sentence] of Object.entries(this.trees)) {
+        const userConll = sentence.conlls?.[this.username];
+        if (!userConll) {
+          continue;
+        }
+        if (this.stagedTrees[`${sentId}_${this.username}`]?.status === 'staged') {
+          continue;
+        }
+        const githubConll = this.githubReferenceTrees[sentId];
+        if (!githubConll || normalizeConllForComparison(userConll) !== normalizeConllForComparison(githubConll)) {
+          count++;
+        }
+      }
+      return count;
+    },
+    stageAllTooltip(): string {
+      return this.hasStagedByOthers
+        ? 'Stage all is disabled: other users already have staged trees in this sample'
+        : `Stage all ${this.username} trees in this sample for next GitHub push`;
+    },
     sampleName() {
       return this.$route.params.samplename as string;
     },
@@ -239,7 +320,17 @@ export default defineComponent({
       return idf;
     },
     isNonCollaborativeMode() {
-      return !this.collaborativeMode;
+      return false;
+    },
+    hasActiveFilters(): boolean {
+      return (
+        !!this.textFilter ||
+        !!this.sentIdFilter ||
+        this.order !== 'initial' ||
+        this.filterNotStaged ||
+        this.filterNotPushed ||
+        this.listFilters.some((filter) => filter.setUsers.length > 0 || filter.diffSetFeatures.length > 0)
+      );
     },
     SaveAs(): { [key: string]: boolean } {
       const btn: { [key: string]: boolean } = {};
@@ -264,6 +355,20 @@ export default defineComponent({
     sentIdFilter: debounce(function(this: any) {
       this.applyFilterTrees();
     }, 500),
+    listFilters: {
+      handler: debounce(function(this: any) {
+        this.applyAdvancedFilter();
+      }, 100),
+      deep: true,
+    },
+    filterNotPushed() {
+      this.applyFilterTrees();
+    },
+
+    filterNotStaged() {
+      this.applyFilterTrees();
+    },
+
   },
   mounted() {
     this.clearAll();
@@ -300,6 +405,8 @@ export default defineComponent({
       this.orderFilteredTrees(this.order);
       this.listFilters = [];
       this.addRow();
+      this.filterNotPushed = false;
+      this.filterNotStaged = false;
     },
     addRow() {
       this.listFilters.push({
@@ -342,6 +449,21 @@ export default defineComponent({
         });
     },
     saveAllTreesAs(saveAs: string) {
+      this.savePendingTreesAs(saveAs)
+        .then(() => {
+          notifyMessage({ 
+            position: 'top', 
+            message: 'Saved on the server', 
+            icon: 'save' 
+          });
+          this.emptyPendingModification();
+          this.$emit('trees-saved');
+        })
+        .catch((error) => {
+          notifyError({ error: `Error happened while saving trees ${error}` });
+        });
+    },
+    savePendingTreesAs(saveAs: string) {
       const modifiedSentences = [...this.pendingModifications.values()];
       const savePromises = modifiedSentences.map((sentence) => {
         const conllsentences = sentence.conll.split('\n');
@@ -365,21 +487,35 @@ export default defineComponent({
         });
       });
 
-      Promise.all(savePromises)
+      return Promise.all(savePromises);
+    },
+    stageAllTreesForUser(treeUserId: string) {
+      const saveThenStage = this.pendingModifications.size > 0
+        ? this.savePendingTreesAs(treeUserId)
+        : Promise.resolve([]);
+
+      saveThenStage
         .then(() => {
-          if (saveAs === 'validated') {
-            this.reloadCommits += 1;
-          }
-          notifyMessage({ 
-            position: 'top', 
-            message: `Saved on the server as "${saveAs}"`, 
-            icon: 'save' 
-          });
           this.emptyPendingModification();
+          return api.stageSample(this.name, {
+            sample_name: this.sampleName,
+            tree_user_id: treeUserId,
+          });
+        })
+        .then((response) => {
+          const stagedCount = response?.data?.staged_count ?? 0;
+          this.reloadCommits += 1;
+          this.stagedAllSampleName = this.sampleName;
+          notifyMessage({
+            position: 'top',
+            message: `Saved & staged ${stagedCount} trees for ${treeUserId}`,
+            icon: 'cloud_upload',
+            type: 'positive',
+          });
           this.$emit('trees-saved');
         })
         .catch((error) => {
-          notifyError({ error: `Error happened while saving trees ${error}` });
+          notifyError({ error: `Error happened while save & stage trees ${error}` });
         });
     },
     validateAllTrees() {

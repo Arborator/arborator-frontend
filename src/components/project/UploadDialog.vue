@@ -57,73 +57,22 @@
           </q-tab-panel>
         </q-tab-panels>
         <q-separator />
-        <div v-if="collaborativeMode" class="q-px-md">
-          <div class="text-h6">
-            {{ $t('uploadSample.userIdConfig') }}
-          </div>
-          <q-list>
-            <q-item>
-              <q-item-section avatar>
-                <q-radio v-model="userId" val="username" />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>
-                  {{ $t('uploadSample.userIdOptions[0]') }}
-                </q-item-label>
-              </q-item-section>
-            </q-item>
-            <q-item>
-              <q-item-section avatar>
-                <q-radio v-model="userId" val="validated" />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>
-                  {{ $t('uploadSample.userIdOptions[1]') }}
-                </q-item-label>
-              </q-item-section>
-            </q-item>
-            <q-item v-if="blindAnnotationMode">
-              <q-item-section avatar>
-                <q-radio v-model="userId" val="base_tree" />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>
-                  {{ $t('uploadSample.userIdOptions[2]') }}
-                </q-item-label>
-              </q-item-section>
-            </q-item>
-            <q-item>
-              <q-item-section avatar>
-                <q-radio v-model="userId" class="row" val="other" />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>
-                  {{ $t('uploadSample.userIdOptions[3]') }}
-                </q-item-label>
-              </q-item-section>
-            </q-item>
-          </q-list>
-          <q-input
-            v-if="userId === 'other'"
-            class="col"
-            outlined
-            v-model="customUserId"
-            :label="$t('uploadSample.customUsername')"
-            :rules="[
-              (val) => !reservedUserIds.includes(val.toLowerCase()) || `${val} ` + $t('uploadSample.reservedUsernameError'),
-              (val) => (val && val.length > 0) || $t('uploadSample.emptyUsernameError'),
-            ]"
-          />
-            <q-separator />
-            
-            <div 
-              v-if='userId == "validated" && isAllowdedToSync && syncGithubRepo'
-              class="q-pa-md bg-orange-1 text-orange-10"
-            >
-              <q-icon name="warning" class="q-mr-md" />
-              The uploaded sample will be pushed on GitHub ({{  syncGithubRepo }}) immediatly!
-          </div>
+        <div class="q-px-md q-gutter-sm">
+          <q-radio v-model="importMode" val="username" label="Import with username" />
+          <q-radio v-model="importMode" val="usernameDraft" label="Import with username draft" />
+          <q-radio v-if="isSynchronized" v-model="importMode" val="usernameAndStageAll" label="Import with username and stage all" />
+          <q-radio v-model="importMode" val="chosenName" :label="$t('uploadSample.importWithChosenName')" />
         </div>
+        <q-input
+          v-if="importMode === 'chosenName'"
+          outlined
+          dense
+          class="q-px-md"
+          v-model="customUserId"
+          :label="$t('uploadSample.customUsername')"
+          :error="!!customUserIdError"
+          :error-message="customUserIdError"
+        />
         <q-item>
           <q-item-section side top>
             <q-checkbox v-model="rtl" />
@@ -250,6 +199,7 @@ export default defineComponent({
       samplesWithoutSentIds,
       rtl: false,
       userId: 'username',
+      importMode: 'username',
       featsList: [] as string[], 
       miscList: [] as string[],
       posList: [] as string[],
@@ -259,13 +209,21 @@ export default defineComponent({
       newPosList: [] as string[],
       newRelationsList: [] as { value: string, index: number }[],
       checkFilename: checkFilename,
+      isSynchronized: false,
+      hasGithubAccess: false,
     };
   },
 
   computed: {
     ...mapState(useUserStore, ['username', 'reservedUserIds']),
-    ...mapState(useProjectStore, ['blindAnnotationMode', 'collaborativeMode', 'annotationFeatures', 'isAllowdedToSync']),
+    ...mapState(useProjectStore, ['blindAnnotationMode', 'annotationFeatures', 'isAllowdedToSync']),
+    projectName(): string {
+      return this.$route.params.projectname as string;
+    },
     disableTokenizeBtn() {
+      if (!this.isChosenNameValid) {
+        return false;
+      }
       if (this.option.value == 'plainText') {
         return this.text && !checkFilename(this.sampleName) && this.lang.value;
       } else {
@@ -273,22 +231,59 @@ export default defineComponent({
       }
     },
     disableUploadBtn() {
-      let disable = true;
+      if (!this.isChosenNameValid) {
+        return true;
+      }
       if (this.samplesWithoutSentIds.length > 0) {
-        disable = !this.generateNewSentIds;
-      } else if (this.uploadSample.attachment.file.length > 0 && this.userId !== 'other') {
-        disable = false;
+        return !this.generateNewSentIds;
       }
-      else if (this.uploadSample.attachment.file.length > 0 && this.userId === 'other' && this.customUserId !== '') {
-        disable = false;
-      }
-      return disable;
+      return this.uploadSample.attachment.file.length === 0;
     },
+    customUserIdError(): string {
+      if (this.importMode !== 'chosenName') {
+        return '';
+      }
+      const customUserId = this.customUserId.trim();
+      if (customUserId && this.reservedUserIds.includes(customUserId)) {
+        return `${customUserId} ${this.$t('uploadSample.reservedUsernameError')}`;
+      }
+      return '';
+    },
+    isChosenNameValid(): boolean {
+      return this.importMode !== 'chosenName'
+        || (this.customUserId.trim() !== '' && this.customUserIdError === '');
+    },
+
     hasNewFeatures() {
       return this.newFeatsList.length >  0 || this.newPosList.length > 0 || this.newRelationsList.length > 0 || this.newMiscList.length > 0;
     }
   },
+  watch: {
+    projectName: {
+      immediate: true,
+      handler() {
+        this.loadSyncInfo();
+      },
+    },
+  },
   methods: {
+    loadSyncInfo() {
+      api
+        .getSynchronizedGithubRepository(this.projectName)
+        .then((response) => {
+          if (response.data && response.data.repositoryName) {
+            this.isSynchronized = true;
+            this.hasGithubAccess = response.data.hasGithubAccess ?? false;
+          } else {
+            this.isSynchronized = false;
+            this.hasGithubAccess = false;
+          }
+        })
+        .catch(() => {
+          this.isSynchronized = false;
+          this.hasGithubAccess = false;
+        });
+    },
     async preprocess() {
       this.warningMessage = '';
       this.samplesWithoutSentIds = [];
@@ -377,14 +372,14 @@ export default defineComponent({
     },
     uploadSamples() {
       const form = new FormData();
-      if (!this.collaborativeMode) this.customUserId = 'validated';
       this.uploadSample.submitting = true;
       for (const file of this.uploadSample.attachment.file) {
         form.append('files', file);
         console.log ("======UploadDialog/uploadSamples======" + JSON.stringify(file));
       }
       form.append('userId', this.selectedUserId());
-      form.append('rtl', JSON.stringify(this.rtl))
+      form.append('rtl', JSON.stringify(this.rtl));
+      form.append('importMode', this.importMode);
       if (this.generateNewSentIds) {
         form.append('samplesWithoutSentIds', JSON.stringify(this.samplesWithoutSentIds));
       }
@@ -399,9 +394,6 @@ export default defineComponent({
           this.miscList = response.data.data.misc;
           this.posList = response.data.data.pos;
           this.relationsList = response.data.data.relations;
-          if (this.isAllowdedToSync) {
-            this.commitNewSamples(response.data.data.samples_to_commit)
-          }
           this.checkNewFeats();
           notifyMessage({ message: 'upload success' });
         })
@@ -420,20 +412,35 @@ export default defineComponent({
       const annotationFeats = Object.values(this.annotationFeatures.FEATS).map(feat => feat.name);
       const annotationMisc = Object.values(this.annotationFeatures.MISC).map(misc => misc.name);
       const deprels = this.annotationFeatures.DEPREL;
-      const splitRegex = new RegExp(`[${deprels.map(({ join }) => join).join('')}]`, 'g');
+      const joins = deprels.map(({ join }) => join || '');
+      // Keep the separators in the split result:
+      // [part1, join1, part2, join2, part3...]
+      const splitRegex = new RegExp(`([${joins.filter(join => join).map(j => j.replace(/\\/g, '\\\\')).join('')}])`, 'g');
 
       this.newPosList = this.posList.filter(pos => !annotationUpos.includes(pos));
       this.newFeatsList = this.featsList.filter(feat => !annotationFeats.includes(feat));
       this.newMiscList = this.miscList.filter(misc => !annotationMisc.includes(misc));
       
+      // Each part goes to the DEPREL slot of the separator before it, not to the slot of the same position:
+      // in 'mod@appos', 'appos' belongs to the slot joined by '@' (deep), not the second one (subrel).
+      // When several slots share a separator, the n-th part after it goes to the n-th of these slots.
       for (const relation of this.relationsList) {
-        const splittedRel = relation.split(splitRegex);
-        let index = 0;
-        for (const subRel of splittedRel) {
-          const found = deprels.some(({ values, join }) => values.includes(subRel) && relation.includes(join + subRel));
-          if (!found && !this.newRelationsList.some(rel => rel.value === subRel && rel.index === index))
+        const pieces = relation.split(splitRegex);
+        const seen: Record<string, number> = {};
+        for (let k = 0; k < pieces.length; k += 2) {
+          const subRel = pieces[k];
+          const join = k === 0 ? '' : pieces[k - 1];
+          seen[join] = (seen[join] ?? 0) + 1;
+          if (!subRel) continue;
+          // Find all DEPREL indices that use this join
+          const slots = joins
+            .map((slotJoin, slot) => slotJoin === join ? slot : -1)
+            .filter(slot => slot >= 0);
+          if (!slots.length) continue;
+          const index = slots[Math.min(seen[join] - 1, slots.length - 1)];
+          if (deprels[index].values.includes(subRel)) continue;
+          if (!this.newRelationsList.some(rel => rel.value === subRel && rel.index === index))
             this.newRelationsList.push({ value: subRel, index: index });
-          index += 1;
         }
       }
     },
@@ -445,6 +452,7 @@ export default defineComponent({
         lang: this.lang.value,
         rtl: this.rtl,
         sampleName: this.sampleName,
+        importMode: this.importMode,
       };
       api
         .tokenizeSample(this.$route.params.projectname as string, data)
@@ -452,27 +460,13 @@ export default defineComponent({
           notifyMessage({ message: 'upload success' });
           this.$emit('uploaded:sample');
           this.uploadDialModel = false;
-          if (this.isAllowdedToSync) {
-            this.commitNewSamples(response.data.data.samples_to_commit)
-          }
         })
         .catch((error) => {
           notifyError({ error, caller: 'tokenizeSample' });
         });
     },
     selectedUserId() {
-      if (!this.collaborativeMode) {
-        return 'validated';
-      }
-      else if (this.userId === 'username') {
-        return this.username;
-      }
-      else if (this.userId === 'other')  {
-        return this.customUserId;
-      }
-      else {
-        return this.userId;
-      }
+      return this.importMode === 'chosenName' ? this.customUserId.trim() : this.username;
     },
     closeDialog() {
       this.uploadDialModel = false;

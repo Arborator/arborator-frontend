@@ -21,25 +21,36 @@
     </q-btn>
     <q-btn
       flat
-      v-if="isValidator && blindAnnotationMode"
+      v-if="isAdmin && blindAnnotationMode"
       icon="analytics"
-      :disable="(visibility === 0 && isGuest) || selectedSamples.length !== 1"
+      :disable="selectedSamples.length !== 1"
       @click="exportEvaluation()"
     >
       <q-tooltip>
         {{ $t('projectOptions.tooltipExportEvaluation') }}
       </q-tooltip>
     </q-btn>
-    <q-btn v-if="isAdmin" flat icon="more_vert">
-      <q-menu>
-        <q-list>
-          <q-item clickable v-close-popup @click="isShowDeleteUserTreesDial = true">
-            <q-item-section label>
-              {{ $t('projectOptions.removeUserTrees') }}
-            </q-item-section>
-          </q-item>
-        </q-list>
-      </q-menu>
+    <q-btn
+      v-if="isAdmin"
+      flat
+      icon="person_remove"
+      :disable="selectedSamples.length === 0"
+      @click="isShowDeleteUserTreesDial = true"
+    >
+      <q-tooltip>
+        {{ $t('projectOptions.removeUserTrees') }}
+      </q-tooltip>
+    </q-btn>
+    <q-btn
+      v-if="isAdmin"
+      flat
+      icon="content_copy"
+      :disable="selectedSamples.length === 0"
+      @click="isShowCopyUserTreesDial = true"
+    >
+      <q-tooltip>
+        {{ $t('projectOptions.copyUserTrees') }}
+      </q-tooltip>
     </q-btn>
   </div>
   <q-dialog v-model="isShowExportDial">
@@ -47,7 +58,13 @@
   </q-dialog>
   <q-dialog v-model="isShowDeleteUserTreesDial">
      <DeleteUserTreesDial :selected-samples="selectedSamples"
-    @userTreeDeleted="isShowDeleteUserTreesDial = false"/>
+    @userTreeDeleted="isShowDeleteUserTreesDial = false"
+    @close="isShowDeleteUserTreesDial = false"/>
+  </q-dialog>
+  <q-dialog v-model="isShowCopyUserTreesDial">
+     <CopyUserTreesDial :selected-samples="selectedSamples"
+    @userTreeCopied="isShowCopyUserTreesDial = false"
+    @close="isShowCopyUserTreesDial = false"/>
   </q-dialog>
   <q-dialog v-model="confirmActionDial">
     <ConfirmAction :parent-action="confirmActionCallback" :target-name="name" :warning-message="warningMessage" />
@@ -63,6 +80,7 @@ import { PropType, defineComponent } from 'vue';
 
 import ConfirmAction from '../shared/ConfirmAction.vue';
 import DeleteUserTreesDial from '../project/DeleteUserTreesDial.vue';
+import CopyUserTreesDial from '../project/CopyUserTreesDial.vue';
 import ExportDialog from './ExportDialog.vue';
 
 export default defineComponent({
@@ -72,6 +90,7 @@ export default defineComponent({
     ExportDialog,
     ConfirmAction,
     DeleteUserTreesDial,
+    CopyUserTreesDial,
   },
   props: {
     samplesLength: {
@@ -93,11 +112,12 @@ export default defineComponent({
       confirmActionDial: false,
       isShowExportDial: false,
       isShowDeleteUserTreesDial: false,
+      isShowCopyUserTreesDial: false,
       warningMessage: '',
     };
   },
   computed: {
-    ...mapState(useProjectStore, ['name', 'visibility', 'blindAnnotationMode', 'isAdmin', 'isValidator', 'isGuest', 'canExportTrees']),
+    ...mapState(useProjectStore, ['name', 'visibility', 'blindAnnotationMode', 'isAdmin', 'canExportTrees']),
     hasValidatedTrees() {
       const treesFrom = this.selectedSamples.map((sample) => sample.treesFrom).reduce((a: string[], b: string[]) => [...a, ...b], []);
       return [...new Set(treesFrom)].includes('validated');

@@ -60,7 +60,7 @@
         </div>
         <div class="col-">
           <q-avatar color="primary" size="1.2rem" text-color="white">
-            <img :src="project.ownerAvatarUrl" alt="owner" />
+            <img :src="project.ownerAvatarUrl" alt="admin" />
             <q-tooltip>
               {{ project.admins[0] }}
             </q-tooltip>

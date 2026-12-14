@@ -6,9 +6,7 @@ import languages from '../../../assets/languoid.json';
 interface configState {
   name: string;
   admins: string[];
-  validators: string[];
   annotators: string[];
-  guests: string[];
   visibility: number;
   description: string;
   image: string;
@@ -20,7 +18,6 @@ interface configState {
   languageDetected: boolean;
   diffMode: boolean;
   diffUserId: string;
-  collaborativeMode: boolean;
   reloadProjects: boolean;
   reloadSamples: boolean;
   shownFeatures: string[];
@@ -35,9 +32,7 @@ export default function defaultState(): configState {
   return {
     name: '',
     admins: [],
-    validators: [],
     annotators: [],
-    guests: [],
     visibility: 2,
     description: '',
     image: '',
@@ -49,7 +44,6 @@ export default function defaultState(): configState {
     languageDetected: false,
     diffMode: false,
     diffUserId: '',
-    collaborativeMode: true,
     reloadProjects: false,
     reloadSamples: false,
     shownFeatures: ['FORM', 'UPOS', 'LEMMA', 'MISC.Gloss'],

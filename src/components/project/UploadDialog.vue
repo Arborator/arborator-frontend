@@ -57,7 +57,7 @@
           </q-tab-panel>
         </q-tab-panels>
         <q-separator />
-        <div v-if="collaborativeMode" class="q-px-md q-gutter-sm">
+        <div class="q-px-md q-gutter-sm">
           <q-radio v-model="importMode" val="username" label="Import with username" />
           <q-radio v-model="importMode" val="usernameDraft" label="Import with username draft" />
           <q-radio v-if="isSynchronized" v-model="importMode" val="usernameAndStageAll" label="Import with username and stage all" />
@@ -216,7 +216,7 @@ export default defineComponent({
 
   computed: {
     ...mapState(useUserStore, ['username', 'reservedUserIds']),
-    ...mapState(useProjectStore, ['blindAnnotationMode', 'collaborativeMode', 'annotationFeatures', 'isAllowdedToSync']),
+    ...mapState(useProjectStore, ['blindAnnotationMode', 'annotationFeatures', 'isAllowdedToSync']),
     projectName(): string {
       return this.$route.params.projectname as string;
     },
@@ -372,7 +372,7 @@ export default defineComponent({
     },
     uploadSamples() {
       const form = new FormData();
-      if (!this.collaborativeMode) this.customUserId = 'validated';
+      // if (!this.collaborativeMode) this.customUserId = 'validated';
       this.uploadSample.submitting = true;
       for (const file of this.uploadSample.attachment.file) {
         form.append('files', file);

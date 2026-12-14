@@ -32,9 +32,9 @@
         <div v-if="isAdmin && hasGithubAccess && isSynchronized">
           <q-btn no-caps no-wrap color="primary" :disable="hasStagedByOthers" @click="stageAllTreesForUser(username)">
             <div class="row items-center no-wrap">
-              <div class="text-center">Save & Stage all</div>
-              <q-badge v-if="pendingModifications.size > 0" color="red" class="q-ml-sm" floating>
-                {{ pendingModifications.size }}
+              <div class="text-center">Stage all</div>
+              <q-badge v-if="stageableCount > 0 && stagedAllSampleName !== sampleName" color="red" class="q-ml-sm" floating>
+                {{ stageableCount }}
               </q-badge>
             </div>
           </q-btn>
@@ -184,6 +184,14 @@ import { defineComponent, PropType } from 'vue';
 import { api } from 'src/boot/axios';
 import Breadcrumbs from 'src/layouts/Breadcrumbs.vue';
 
+function normalizeConllForComparison(conll: string): string {
+  return conll
+    .split('\n')
+    .filter((line: string) => !line.startsWith('# user_id =') && !line.startsWith('# timestamp ='))
+    .join('\n')
+    .trim();
+}
+
 interface filter_t {
   setUsers: string[];
   operator: element_t;
@@ -216,6 +224,11 @@ export default defineComponent({
       required: false,
       default: false,
     },
+    githubReferenceTrees: {
+      type: Object as PropType<{ [sentId: string]: string }>,
+      required: false,
+      default: () => ({}),
+    },
   },
   data() {
     const filterOperators: element_t[] = [
@@ -238,6 +251,7 @@ export default defineComponent({
       showAdvancedFilters: false,
       filterNotPushed: false,
       filterNotStaged: false,
+      stagedAllSampleName: '',
     };
   },
   computed: {
@@ -265,6 +279,23 @@ export default defineComponent({
       return Object.values(this.stagedTrees).some(
         (info) => info.status === 'staged' && info.by !== this.username
       );
+    },
+    stageableCount(): number {
+      if (!this.username) {
+        return 0;
+      }
+      let count = 0;
+      for (const [sentId, sentence] of Object.entries(this.trees)) {
+        const userConll = sentence.conlls?.[this.username];
+        if (!userConll) {
+          continue;
+        }
+        const githubConll = this.githubReferenceTrees[sentId];
+        if (!githubConll || normalizeConllForComparison(userConll) !== normalizeConllForComparison(githubConll)) {
+          count++;
+        }
+      }
+      return count;
     },
     stageAllTooltip(): string {
       return this.hasStagedByOthers
@@ -467,6 +498,7 @@ export default defineComponent({
         .then((response) => {
           const stagedCount = response?.data?.staged_count ?? 0;
           this.reloadCommits += 1;
+          this.stagedAllSampleName = this.sampleName;
           notifyMessage({
             position: 'top',
             message: `Saved & staged ${stagedCount} trees for ${treeUserId}`,

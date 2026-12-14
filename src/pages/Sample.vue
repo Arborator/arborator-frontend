@@ -7,6 +7,7 @@
         :parent-on-validate="validateAllTrees"
         :has-github-access="hasGithubAccess"
         :is-synchronized="isSynchronized"
+        :github-reference-trees="githubReferenceTrees"
       />
     </template>
     <template v-slot:after>

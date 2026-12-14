@@ -276,8 +276,12 @@ export default defineComponent({
     ...mapState(useUserStore, ['isLoggedIn', 'username']),
     ...mapState(useGithubStore, ['stagedTrees']),
     hasStagedByOthers(): boolean {
-      return Object.values(this.stagedTrees).some(
-        (info) => info.status === 'staged' && info.by !== this.username
+      const sentPrefixes = Object.keys(this.trees).map((sentId) => `${sentId}_`);
+      return Object.entries(this.stagedTrees).some(
+        ([key, info]) =>
+          info.status === 'staged'
+          && info.by !== this.username
+          && sentPrefixes.some((prefix) => key.startsWith(prefix))
       );
     },
     stageableCount(): number {
@@ -288,6 +292,9 @@ export default defineComponent({
       for (const [sentId, sentence] of Object.entries(this.trees)) {
         const userConll = sentence.conlls?.[this.username];
         if (!userConll) {
+          continue;
+        }
+        if (this.stagedTrees[`${sentId}_${this.username}`]?.status === 'staged') {
           continue;
         }
         const githubConll = this.githubReferenceTrees[sentId];

@@ -112,7 +112,7 @@ export default defineComponent({
       { value: 'base_tree', label: this.$t('grewSearch.baseTree'), icon: 'linear_scale' },
       { value: 'others', label: this.$t('grewSearch.otherTree'), icon: 'person' },
     ];
-    const treeType = this.treeOptions()[0];
+    const treeType = this.collaborativeMode ?  this.treeOptions()[0] : treeTypes[2];
     const selectedSamples: sample_t[] = [];
     return {
       selectedSamples,
@@ -124,6 +124,7 @@ export default defineComponent({
   computed: {
     ...mapState(useUserStore, ['avatar']),
     ...mapState(useGrewSearchStore, ['grewTreeTypes', 'lastQuery']),
+    ...mapState(useProjectStore, ['collaborativeMode']),
     treeOptions(): any[] {
       if (this.grewOption != 'REWRITE') {
         return this.treeTypes.filter((element) => this.grewTreeTypes.includes(element.value));
@@ -145,7 +146,9 @@ export default defineComponent({
     },
   },
   mounted() {
-    this.treeType = this.lastQuery !== null ? this.treeTypes.filter((option) => option.value === this.lastQuery?.userType)[0] : this.treeOptions[0];
+    if (this.collaborativeMode) {
+      this.treeType = this.lastQuery !== null ? this.treeTypes.filter((option) => option.value === this.lastQuery?.userType)[0] : this.treeOptions[0];
+    }
     this.emitSelectedValues();
   },
   methods: {

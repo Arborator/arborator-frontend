@@ -12,7 +12,9 @@ export const useGrewSearchStore = defineStore('grewSearch', {
   },
   getters: {
     grewTreeTypes(): string[] {
-      if (useProjectStore().blindAnnotationMode) {
+      if (!useProjectStore().collaborativeMode) {
+        return this.treeTypes.filter((element) => element === 'validated');
+      } else if (useProjectStore().blindAnnotationMode) {
         if (useProjectStore().canSaveTreeInProject) {
           return this.treeTypes.filter((element) => element == 'user');
         } else {

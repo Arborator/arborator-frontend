@@ -67,13 +67,13 @@
       </div>
       <q-btn
         v-if="username"
-        :disable="countSelected === 0 || !isAdmin || !isSynchronized || !hasGithubAccess"
+        :disable="countSelected === 0 || !isAdmin || !collaborativeMode || !isSynchronized || !hasGithubAccess"
         :label="`Save and stage trees selected as ${username}`"
         color="primary"
         @click="applyRulesAndStageSelected()"
       >
         <q-tooltip v-if="countSelected === 0">{{ $t('grewSearch.applyRuleTooltip') }}</q-tooltip>
-        <q-tooltip v-else-if="!isAdmin">Admin role required</q-tooltip>
+        <q-tooltip v-else-if="!isAdmin || !collaborativeMode">Admin collaborative mode required</q-tooltip>
         <q-tooltip v-else-if="!isSynchronized">GitHub sync is not enabled for this project</q-tooltip>
         <q-tooltip v-else-if="!hasGithubAccess">You do not have access to the synchronized GitHub repository</q-tooltip>
         <q-tooltip v-else>Save rewrite and stage selected sentences</q-tooltip>
@@ -156,7 +156,7 @@ export default defineComponent({
     };
   },
   computed: {
-    ...mapState(useProjectStore, ['name', 'canSaveTreeInProject', 'isAdmin']),
+    ...mapState(useProjectStore, ['name', 'canSaveTreeInProject', 'isAdmin', 'collaborativeMode']),
     ...mapState(useGrewSearchStore, ['canRewriteRule']),
     ...mapState(useUserStore, ['username', 'isLoggedIn']),
     ...mapState(useTreesStore, ['pendingModifications']),
@@ -216,7 +216,7 @@ export default defineComponent({
       return Object.keys(this.searchResults);
     },
     isNonCollaborativeMode() {
-      return false;
+      return !this.collaborativeMode;
     },
     rewriteSaveUsers() {
       return this.username ? [this.username] : [];

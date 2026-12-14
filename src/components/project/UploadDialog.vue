@@ -372,6 +372,7 @@ export default defineComponent({
     },
     uploadSamples() {
       const form = new FormData();
+      // if (!this.collaborativeMode) this.customUserId = 'validated';
       this.uploadSample.submitting = true;
       for (const file of this.uploadSample.attachment.file) {
         form.append('files', file);
@@ -467,6 +468,10 @@ export default defineComponent({
     },
     selectedUserId() {
       return this.importMode === 'chosenName' ? this.customUserId.trim() : this.username;
+      // if (!this.collaborativeMode) {
+      //   return 'validated';
+      // }
+      // return this.username;
     },
     closeDialog() {
       this.uploadDialModel = false;

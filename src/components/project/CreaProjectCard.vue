@@ -189,6 +189,7 @@ export default defineComponent({
         language: '',
         config: '',
         blindAnnotationMode: false,
+        collaborativeMode: true,
       },
       creatDialog: true,
       progress: 0,

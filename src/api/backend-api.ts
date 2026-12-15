@@ -42,8 +42,8 @@ export default {
   // ---------------        User       --------------- //
   // -------------------------------------------------- //
 
-  getUsers() {
-    return API.get<getUsers_RV>('users/');
+  getUsernames() {
+    return API.get<string[]>('users/usernames');
   },
   whoAmI() {
     return API.get<whoIAm_RV>('users/me');

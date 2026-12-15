@@ -212,22 +212,19 @@ export default defineComponent({
     },
 
     /**
-     * Get all non-superadmin users from user list on backend
+     * Get all usernames from backend
      *
      * @returns void
      */
     getAllUsers() {
       api
-        .getUsers()
+        .getUsernames()
         .then((response) => {
-          const users = response.data;
-          users.forEach((user) => {
-            if (user.superAdmin !== true) {
-              this.users.push({
-                label: user.username,
-                value: user.username,
-              });
-            }
+          response.data.forEach((username) => {
+            this.users.push({
+              label: username,
+              value: username,
+            });
           });
         })
         .catch((error) => {

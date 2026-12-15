@@ -27,7 +27,7 @@
             multiple
             hide-dropdown-icon
             option-value="username"
-            option-label="email"
+            option-label="username"
             input-debounce="0"
             :label="$t('userSelect.addUser')"
             :options="filteredUsers"
@@ -42,19 +42,11 @@
                 dense
                 text-color="primary"
               >
-                <q-avatar color="primary" text-color="white">
-                  <img :src="scope.opt.avatar" alt="avatar" />
-                </q-avatar>
                 {{ scope.opt.username }}
               </q-chip>
             </template>
             <template v-slot:option="scope">
               <q-item v-close-popup v-bind="scope.itemProps">
-                <q-item-section avatar>
-                  <q-avatar size="1.2rem">
-                    <img :src="scope.opt.avatar" alt="avatar" />
-                  </q-avatar>
-                </q-item-section>
                 <q-item-section>
                   <q-item-label>{{ scope.opt.username }}</q-item-label>
                 </q-item-section>
@@ -85,12 +77,6 @@
       <div>
         <q-list v-for="member in projectMembers">
           <q-item class="item">
-            <q-item-section top avatar>
-              <q-avatar rounded>
-                <img :src="member.avatar" alt="avatar" />
-              </q-avatar>
-            </q-item-section>
-
             <q-item-section>
               <q-item-label>{{ member.username }}</q-item-label>
             </q-item-section>
@@ -150,12 +136,9 @@ import { notifyError, notifyMessage } from 'src/utils/notify';
 import { PropType, defineComponent } from 'vue';
 
 import api from '../api/backend-api';
-import { user_t } from '../api/backend-types';
 
 interface userOption_t {
   username: string;
-  email: string;
-  avatar: string;
 }
 
 export default defineComponent({
@@ -167,7 +150,7 @@ export default defineComponent({
     },
   },
   data() {
-    const users: user_t[] = [];
+    const users: userOption_t[] = [];
     const userOptions: userOption_t[] = [];
     const filteredUsers: userOption_t[] = [];
     const selectedUsers: userOption_t[] = [];
@@ -189,45 +172,25 @@ export default defineComponent({
       return [...this.admins, ...this.annotators];
     },
     projectMembers() {
-      let projectMembers = [];
-      projectMembers = this.users.reduce((options: userOption_t[], user) => {
-        if (this.excludedUserOptions.includes(user.username)) {
-          options.push({
-            username: user.username,
-            email: user.email,
-            avatar: user.pictureUrl,
-          });
-        }
-        return options;
-      }, []);
-      return projectMembers;
+      return this.users.filter((user) => this.excludedUserOptions.includes(user.username));
     },
     filteredRoles() {
       return this.roles;
     },
   },
   mounted() {
-    this.getUsers();
+    this.getUsernames ();
   },
   methods: {
-    getUsers() {
+    getUsernames() {
       api
-        .getUsers()
+        .getUsernames()
         .then((response) => {
-          this.users = response.data;
-          this.userOptions = this.users.reduce((options: userOption_t[], user) => {
-            if (!this.excludedUserOptions.includes(user.username)) {
-              options.push({
-                username: user.username,
-                email: user.email,
-                avatar: user.pictureUrl,
-              });
-            }
-            return options;
-          }, []);
+          this.users = response.data.map((username) => ({ username }));
+          this.userOptions = this.users.filter((user) => !this.excludedUserOptions.includes(user.username));
         })
         .catch((error) => {
-          notifyError({ error, caller: 'getUsers' });
+          notifyError({ error, caller: 'getUsernames' });
         });
     },
     updateUserAccess() {
@@ -259,7 +222,7 @@ export default defineComponent({
           notifyMessage({ message: 'User removal saved on the server', icon: 'save' });
           this.admins = response.data.admins;
           this.annotators = response.data.annotators;
-          this.getUsers();
+          this.getUsernames();
         })
         .catch((error) => {
           notifyError({ error, caller: 'revokeUserAccess' });

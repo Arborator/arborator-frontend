@@ -38,39 +38,6 @@
             </q-form>
           </q-card-section>
         </q-card>
-        <q-card v-if="superAdmin" bordered flat class="col">
-          <q-card-section class="row q-gutter-x-md">
-            <q-input class="col-8" outlined dense v-model="userSearch" label="search a user" @update:model-value="searchUser(userSearch)">
-              <template #append>
-                <q-icon name="search" />
-              </template>
-            </q-input>
-            <q-btn no-caps class="col" color="primary" label="Export user Emails" @click="exportUserEmails()" />
-          </q-card-section>
-          <q-card-section>
-            <q-virtual-scroll
-              style="max-height: 50vh;"
-              :items="usersFiltered"
-              separator
-              v-slot="{ item, index }"
-            >
-              <q-item :key="index">
-                <q-item-section avatar>
-                  <q-avatar size="1.2rem">
-                    <img :src="item.avatar" alt="avatar" />
-                  </q-avatar>
-                </q-item-section>
-                <q-item-section>
-                  <q-item-label>{{ item.username }}</q-item-label>
-                  <q-item-label caption>{{ item.email }}</q-item-label>
-                </q-item-section>
-              </q-item>
-            </q-virtual-scroll>
-            <q-item v-if="usersFiltered.length == 0">
-              No search results
-            </q-item>
-          </q-card-section>
-        </q-card>
       </q-card-section>
       <q-card-section v-if="superAdmin">
         <q-table
@@ -124,62 +91,7 @@
           />
         </div>
       </q-card-section>
-      <q-card-section class="row q-gutter-x-md" v-if="superAdmin">
-        <q-card flat bordered class="col">
-          <q-card-section class="row">
-            <div class="col text-h6">
-              DB projects
-            </div>
-            <div style="justify-content: right;" >
-              <q-btn no-caps unelevated color="primary" label="Remove all" />
-            </div>
-          </q-card-section>
-          <q-card-section>
-            <q-virtual-scroll
-              style="max-height: 50vh;"
-              :items="dbProjects"
-              separator
-              v-slot="{ item, index }"
-            >
-              <q-item :key="index">
-                <q-item-section>
-                  <q-item-label>{{ item }}</q-item-label>
-                </q-item-section>
-              </q-item>
-            </q-virtual-scroll>
-          </q-card-section>
-          <q-card-section v-if="dbProjects.length === 0">
-            No DB projcts mismatch with grew server
-          </q-card-section>
-        </q-card>
-        <q-card flat bordered class="col">
-          <q-card-section class="row">
-            <div class="col text-h6">
-              Grew projects
-            </div>
-            <div style="justify-content: right;" >
-              <q-btn no-caps unelevated color="primary" label="Remove all" />
-            </div>
-          </q-card-section>
-          <q-card-section>
-            <q-virtual-scroll
-              style="max-height: 50vh;"
-              :items="grewProjects"
-              separator
-              v-slot="{ item, index }"
-            >
-              <q-item :key="index">
-                <q-item-section>
-                  <q-item-label>{{ item }}</q-item-label>
-                </q-item-section>
-              </q-item>
-            </q-virtual-scroll>
-          </q-card-section>
-          <q-card-section v-if="grewProjects.length === 0">
-            No grew projcts mismatch with ArboratorGrew
-          </q-card-section>
-        </q-card>
-      </q-card-section>
+      
     </q-card>
   </q-page>
 </template>
@@ -332,7 +244,6 @@ export default defineComponent({
     },
   },
   mounted() {
-    this.getUsers();
     this.mismatchProjects();
     this.getProjects();
   },
@@ -350,23 +261,7 @@ export default defineComponent({
       };
       this.updateUserInformation(data);
     },
-    getUsers() {
-      api
-        .getUsers()
-        .then((response) => {
-          for (const user of response.data) {
-            this.users.push({
-              username: user.username,
-              email: user.email,
-              avatar: user.pictureUrl
-            });
-            this.usersFiltered = this.users;
-          }
-        })
-        .catch((error) => {
-          notifyError({ error: `Error happened while getting list of users ${error}` });
-        });
-    },
+   
     searchUser(userSearch: string) {
       this.usersFiltered = this.users.filter((user) => {
         return user.username.toLowerCase().includes(userSearch.toLowerCase());
